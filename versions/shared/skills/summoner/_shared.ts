@@ -12,7 +12,7 @@ import { effectLight } from '@/controllers/lighting/recipes';
 import { effects } from '@/controllers/fx';
 import { lighting } from '@/controllers/lighting';
 import { playLandingSound } from '@/controllers/sound/combat';
-import { spawnModel } from '@/controllers/fx/model';
+import { effectSlotFree, spawnModel } from '@/controllers/fx/model';
 
 import { A, SkillClipSet } from '@/controllers/combat/recipes';
 
@@ -469,7 +469,8 @@ export function fenrirThunder(scene: Scene, at: Vector3, colour: RGB, wide: bool
   const j = wide ? 80 : 20;
   const p = new Vector3(at.x + jitterCm(j), at.y + jitterCm(j), at.z + jitterCm(j));
   const scale = (wide ? 0.5 : 0.1) + randInt(100) * 0.002;
-  spawnModel(scene, p, { model: MODEL.lightningType, seconds: ticks(4), scale, colour, yaw: Math.random() * Math.PI * 2, fadeTail: 0.01 }).pitchTo(Math.random() * Math.PI * 2);
+  // A CreateEffect: none past the effect cap (ZzzEffect.cpp:336); the halo is a sprite and still shows.
+  if (effectSlotFree()) spawnModel(scene, p, { model: MODEL.lightningType, seconds: ticks(4), scale, colour, yaw: Math.random() * Math.PI * 2, fadeTail: 0.01 }).pitchTo(Math.random() * Math.PI * 2);
   const halo: RGB = [Math.max(0, colour[0] - 0.3), Math.max(0, colour[1] - 0.3), Math.max(0, colour[2] - 0.3)];
   spawnCard(scene, p, { texture: TEX.flare, colour: halo, size: cm(PX_FLARE * 2), ticks: 1 });
 }

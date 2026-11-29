@@ -49,6 +49,21 @@ describe('ticked decals', () => {
   });
 });
 
+// A ticked sprite is one of the original's particles and sprites; the cards' MAX_CARDS bounds them as it bounds
+// spawnCard. Uncapped, every overlapping skill's sparks kept a card each (1100+ seen with 20 targets).
+describe('ticked sprites', () => {
+  it('shows no new sprite past the card cap', async () => {
+    const { MAX_CARDS } = await import('./cards');
+    const shown = () => scene.meshes.filter(m => m.name.startsWith('fxCard') && m.isEnabled()).length;
+    const before = shown();
+    for (let i = 0; i < MAX_CARDS / 100 + 2; i++) {
+      tickedLayer.spawn(scene, new Vector3(), { tick: fx => { for (let k = 0; k < 100; k++) fx.sprite('Effect/flare01.OZJ', [1, 1, 1], k, 0, 0, 1, 1, 0); return true; } });
+    }
+    expect(shown() - before).toBe(MAX_CARDS);
+    tickedLayer.reset?.();
+  });
+});
+
 describe('ticked strips', () => {
   it('maxSegment: a segment whose tail centres lie further apart is not drawn (RenderJoints, ZzzEffectJoint.cpp:7071-7075)', () => {
     let strip: TailStrip | null = null;

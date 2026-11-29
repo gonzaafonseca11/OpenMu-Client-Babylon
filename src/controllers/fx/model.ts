@@ -800,6 +800,11 @@ export function heroSkillEffect(o: ModelOptions, owner: Entity): ModelOptions {
   return owner.localPlayer ? { ...o, heroSkill: true } : o;
 }
 
+/** Effect models alive now (tests). */
+export function liveModels(): number {
+  return live.size;
+}
+
 /** Whether CreateEffect would find a free slot (ZzzEffect.cpp:336): a skill that spawns its own models asks first. */
 export function effectSlotFree(heroSkill = false): boolean {
   return heroSkill ? heroSkillsLive < MAX_SKILL_EFFECTS : live.size - heroSkillsLive < MAX_EFFECTS;

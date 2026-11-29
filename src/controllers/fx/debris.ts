@@ -5,7 +5,7 @@
 import { Vector3, type Scene } from '../render/babylon/exports';
 import { Ecs } from '../../ecs/current';
 import { CM, LiveList, TICK, WHITE, emitBurst, type ParticleRecipe, type RGB } from './core';
-import { spawnModel, type ModelHandle } from './model';
+import { effectSlotFree, spawnModel, type ModelHandle } from './model';
 import type { EffectHandle, EffectLayer } from './layer';
 
 // ---- 1. tuning -------------------------------------------------------------
@@ -114,7 +114,8 @@ function spawnIce(scene: Scene, at: Vector3, opts: DebrisOptions): EffectHandle 
   const world = Ecs.world;
   const colour = opts.colour ?? WHITE;
   const pieces: Ice[] = [];
-  for (let i = 0; i < (opts.count ?? 1); i++) {
+  // Each piece is a CreateEffect: none past the effect cap (ZzzEffect.cpp:336).
+  for (let i = 0; i < (opts.count ?? 1) && effectSlotFree(); i++) {
     const pos = at.clone();
     const life = roll(16) + 35;
     const scale = (roll(13) + 3) * 0.2;
@@ -194,7 +195,8 @@ export function spawnDebris(scene: Scene, at: Vector3, opts: DebrisOptions): Eff
   const extra = opts.scale ?? 1;
   const pieces: Piece[] = [];
 
-  for (let i = 0; i < count; i++) {
+  // Each piece is a CreateEffect: none past the effect cap (ZzzEffect.cpp:336).
+  for (let i = 0; i < count && effectSlotFree(); i++) {
     const pos = new Vector3(at.x, at.y + lift, at.z);
     if (scatter) {
       pos.x += (Math.random() * 2 - 1) * scatter[0] * CM;

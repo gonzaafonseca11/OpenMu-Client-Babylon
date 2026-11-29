@@ -71,10 +71,11 @@ shared pools, textures and particle recipes other folders reuse.
   marks them with `heroSkillEffect(opts, caster)` (`heroSkill`), only when the caster is the hero.
   The other effects that list names (Blast, Flash, Flame, Sword Force) are not `model` spawns here.
   What other entries start with `spawnJoint` / `spawnModel` (aura and monster ribbons, projectile
-  heads, debris) counts but is never refused: a refused aura would not come back. A skill that spawns
-  its own one-off models asks `effectSlotFree()` first (Gigantic Storm's stones), and a `ticked` effect's
-  ground decals (Gigantic Storm's rings) stop at `MAX_EFFECTS` drawn at once: both are CreateEffect in the
-  original. Uncapped, a fast MG's overlapping storms (ZeRo, many resets) grew the decal pool and the stones
+  heads) counts but is never refused: a refused aura would not come back. One-off pieces ask
+  `effectSlotFree()` first, for every class and skill: debris and broken ice (`debris.ts`), feathers, the
+  Summoner's thunder and Gigantic Storm's stones. A `ticked` effect's ground decals stop at `MAX_EFFECTS` drawn
+  at once and its sprites at the cards' `MAX_CARDS` (1200, as `spawnCard`): CreateEffect and the particles in
+  the original. Uncapped, a fast MG's overlapping storms (ZeRo, many resets) grew the decals, sparks and stones
   into the thousands, and the page's memory to gigabytes. A joint set
   (`pairs`, `paths`) counts once.
 - Units follow the original: lifetimes in 25 Hz ticks (`TICK`), distances in cm / 100 (`CM`).
@@ -184,7 +185,8 @@ shared pools, textures and particle recipes other folders reuse.
 - `caps.test.ts`: past 500 live joints or 200 live models a spawn makes nothing, and makes one
   again once one ends; the hero's skill effects take 100 slots of their own; the level-up rings
   count toward the joint cap; `effectSlotFree` says no once 200 models live.
-- `ticked.test.ts`: past `MAX_EFFECTS` ground decals drawn a new one is not, and one is again once an effect lets its go.
+- `ticked.test.ts`: past `MAX_EFFECTS` ground decals drawn a new one is not, and one is again once an effect lets its go;
+  past `MAX_CARDS` sprites a new one is not shown. `caps.test.ts`: debris, ice and feathers stop at the 200 models.
 - `modelPool.test.ts`: a returned clone comes back as it was loaded and disabled, at most
   `POOL_PER_MODEL` per model, never to another scene; a stray one is disposed, the spares on reset.
 - `afterimage.test.ts`: a copy takes the drawn meshes of each part onto a skeleton of its own, posed on

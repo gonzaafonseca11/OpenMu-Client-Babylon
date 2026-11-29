@@ -4,7 +4,7 @@ import { Scene } from '@babylonjs/core/scene';
 import { Vector3 } from '@babylonjs/core/Maths/math.vector';
 import { Ecs } from '../../ecs/current';
 import { jointCount, jointLayer, MAX_JOINTS } from './joint';
-import { effectSlotFree, MAX_EFFECTS, MAX_SKILL_EFFECTS, modelLayer } from './model';
+import { effectSlotFree, liveModels, MAX_EFFECTS, MAX_SKILL_EFFECTS, modelLayer } from './model';
 import { playBurst } from './bursts';
 
 vi.hoisted(() => {
@@ -69,6 +69,18 @@ describe('live caps', () => {
     spawn();
     expect(effectSlotFree()).toBe(false);
     expect(effectSlotFree(true)).toBe(true);
+  });
+
+  it('debris, feathers and a skill\'s own one-off models stop at the 200 slots too (every class, every skill)', async () => {
+    const { spawnDebris } = await import('./debris');
+    const { feathersLayer } = await import('./feathers');
+    const spawn = () => modelLayer.spawn(scene, new Vector3(), { model: 'Skill/fake.glb', seconds: 100 });
+    for (let i = 0; i < 198; i++) spawn();
+    spawnDebris(scene, new Vector3(), { model: 'Skill/fake.glb', count: 5 });
+    expect(liveModels()).toBe(200);
+    feathersLayer.spawn(scene, new Vector3(), { count: 5 });
+    spawnDebris(scene, new Vector3(), { model: 'Skill/fake.glb', count: 5, ice: true });
+    expect(liveModels()).toBe(200);
   });
 
   it('the level-up rings count toward the joint cap', () => {

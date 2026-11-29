@@ -8,6 +8,7 @@ import type { TestScene } from '../render/scenes/testScene';
 import { TerrainDecal } from './moveTargetEffect';
 import { Ecs } from '../../ecs/current';
 import { MAX_EFFECTS } from './model';
+import { MAX_CARDS } from './cards';
 import {
   EFFECT_RENDERING_GROUP,
   LiveList,
@@ -566,6 +567,8 @@ let decalSeq = 0;
  * `Effects[MAX_EFFECTS]` bounds them (ZzzEffect.cpp:336); uncapped, overlapping storms grew the pool without end.
  */
 let decalsLive = 0;
+/** Sprite cards drawn now, against the cards' `MAX_CARDS`. */
+let spritesLive = 0;
 
 function acquireDecal(texture: string): TerrainDecal | null {
   const world = Ecs.world;
@@ -616,10 +619,14 @@ class Fx implements TickedFx {
     frame = 0
   ): void {
     const mat = additiveMaterial(this.scene, texture, colour);
-    const i = this.used++;
+    const i = this.used;
     let card = this.cards[i];
+    // A new card past the cap is not drawn, as the original drops a particle past MAX_PARTICLES.
+    if (!card && spritesLive >= MAX_CARDS) return;
+    this.used++;
     if (!card || this.cardMats[i] !== mat) {
       if (card) releaseCard(this.scene, card);
+      else spritesLive++;
       card = acquireCard(this.scene, mat);
       this.cards[i] = card;
       this.cardMats[i] = mat;
@@ -690,6 +697,7 @@ class Fx implements TickedFx {
     while (this.cards.length > this.used) {
       releaseCard(this.scene, this.cards.pop()!);
       this.cardMats.pop();
+      spritesLive--;
     }
     while (this.decals.length > this.decalsUsed) releaseDecal(this.decalTex.pop()!, this.decals.pop()!);
   }
@@ -755,6 +763,7 @@ function reset(): void {
   for (const pool of decalPools.values()) for (const d of pool) d.dispose();
   decalPools.clear();
   decalsLive = 0;
+  spritesLive = 0;
 }
 
 // ---- 3. the layer ----------------------------------------------------------

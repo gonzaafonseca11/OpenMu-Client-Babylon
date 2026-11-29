@@ -13,7 +13,7 @@ import { DEAD_HANDLE, type EffectHandle, type EffectLayer } from './layer';
 const RAMP_STEPS = 8;
 
 /** Most cards alive at once; past it a spawn is dropped (the original's MAX_PARTICLES does the same). */
-const MAX_CARDS = 1200;
+export const MAX_CARDS = 1200;
 
 // ---- 2. state + readers ----------------------------------------------------
 

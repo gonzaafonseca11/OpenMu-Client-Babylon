@@ -5,7 +5,7 @@
 import { Vector3, type Scene } from '../render/babylon/exports';
 import { Ecs } from '../../ecs/current';
 import { CM, LiveList, TICK, WHITE, type RGB } from './core';
-import { spawnModel, type ModelHandle } from './model';
+import { effectSlotFree, spawnModel, type ModelHandle } from './model';
 import { MODEL } from './recipes';
 import type { EffectHandle, EffectLayer } from './layer';
 
@@ -97,7 +97,8 @@ function spawn(scene: Scene, at: Vector3, opts: FeathersOptions): EffectHandle {
   const extra = opts.scale ?? 1;
   const feathers: Feather[] = [];
 
-  for (let i = 0; i < count; i++) {
+  // Each piece is a CreateEffect: none past the effect cap (ZzzEffect.cpp:336).
+  for (let i = 0; i < count && effectSlotFree(); i++) {
     const pos = new Vector3(
       at.x + (Math.random() * 2 - 1) * JITTER_CM * CM,
       at.y + (Math.random() * 2 - 1) * JITTER_CM * CM,
