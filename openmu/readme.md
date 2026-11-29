@@ -232,3 +232,13 @@ gives each finisher on the VIP server the flat Blood Castle experience rewards a
 (`IMiniGameEndedPlugIn`): those for everyone, plus the winners' or the losers' ones. The experience per
 remaining second is not repeated (the remaining time is not public). Turn it off in the admin panel:
 "VIP Blood Castle experience".
+
+## No Gens (our world)
+- Gens is off on our world (2026-11-29, DB config, no plugin): the five Gens plugins (`GensFeaturePlugIn`,
+  `GensBattleZonePlugIn`, `GensMembershipPlugIn`, `GensRankingPlugIn`, `GensRelationshipRulesPlugIn`) are inactive in
+  `config."PlugInConfiguration"` and the spawns of Gens Duprian (543) and Gens Vanert (544) are deleted.
+- Why: no character had joined a Gens, and `GensBattleZonePlugIn` refused Vulcanus to anyone outside one. Without
+  `GensFeaturePlugIn` every Gens rule reads no configuration and does nothing, so Vulcanus opens to all and a kill
+  there is an ordinary player kill.
+- Backup `openmu-antes-sin-gens-20261129T1730.sql.gz`, the deleted spawn rows in `gens-npc-quitados-20261129T1730.csv`.
+  Applies at the next restart.
