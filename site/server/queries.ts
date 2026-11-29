@@ -7,8 +7,15 @@
  * Normal 0, Banned 1, GameMaster 32.
  */
 
-export const RANKING_SIZE = 25;
-export const GUILD_RANKING_SIZE = 5;
+/** All-time rankings list this many, players and guilds alike; the month's ones `MONTH_RANKING_SIZE`. */
+export const RANKING_SIZE = 15;
+export const MONTH_RANKING_SIZE = 7;
+
+/** OpenMU's `HeroState.PlayerKiller1stStage`: a victim this bad or worse makes the kill a hero's. */
+const OUTLAW_STATE = 5;
+
+/** Whether killing a character in `victimState` (OpenMU `HeroState`) counts for the heroes' ranking. */
+export const isHeroKill = (victimState: number): boolean => victimState >= OUTLAW_STATE;
 
 export type RankedCharacter = { name: string; class: string; level: number; resets: number; kills: number };
 
@@ -48,25 +55,35 @@ export const PK_MIN_RESETS = 50;
  * Players only: no Game Masters, spectators, banned accounts or characters, bots or templates.
  * Kills are the logged ones (mu_plugins.pvp_kill) since `since`, so a PK ranking lists 50+ resets only.
  */
-async function ranking(sql: Sql, by: 'kills' | 'resets', since = new Date(0), until = new Date('9999-01-01')): Promise<RankedCharacter[]> {
+async function ranking(
+  sql: Sql,
+  by: 'kills' | 'heroes' | 'resets',
+  since = new Date(0),
+  until = new Date('9999-01-01'),
+  size = RANKING_SIZE
+): Promise<RankedCharacter[]> {
+  // A hero's kills are the logged ones of an outlaw (`victim_state`, written by PvpKillLogPlugIn).
+  const outlaws = by === 'heroes' ? sql`AND k.victim_state >= ${OUTLAW_STATE}` : sql``;
   const rows = await sql`
     SELECT * FROM (
       SELECT c."Id" AS id, c."Name" AS name, cc."Name" AS class,
-             (SELECT COUNT(*) FROM mu_plugins.pvp_kill k WHERE k.killer_id = c."Id" AND k.at >= ${since} AND k.at < ${until}) AS kills,
+             (SELECT COUNT(*) FROM mu_plugins.pvp_kill k WHERE k.killer_id = c."Id" AND k.at >= ${since} AND k.at < ${until} ${outlaws}) AS kills,
              ${stat(sql, 'Level')} AS level, ${stat(sql, 'Resets')} AS resets
       FROM data."Character" c
       JOIN data."Account" a ON a."Id" = c."AccountId"
       JOIN config."CharacterClass" cc ON cc."Id" = c."CharacterClassId"
       WHERE a."State" = 0 AND c."CharacterStatus" = 0 AND NOT a."IsBot" AND NOT a."IsTemplate"
     ) ranked
-    WHERE ${by === 'kills' ? sql`kills > 0 AND resets >= ${PK_MIN_RESETS}` : sql`true`}
-    ORDER BY ${by === 'kills' ? sql`kills DESC, resets DESC` : sql`resets DESC, level DESC`}, name
-    LIMIT ${RANKING_SIZE}
+    WHERE ${by === 'resets' ? sql`true` : sql`kills > 0 AND resets >= ${PK_MIN_RESETS}`}
+    ORDER BY ${by === 'resets' ? sql`resets DESC, level DESC` : sql`kills DESC, resets DESC`}, name
+    LIMIT ${size}
   `;
   return rows.map(toRanked);
 }
 
-export const pkRanking = (sql: Sql, since?: Date, until?: Date) => ranking(sql, 'kills', since, until);
+export const pkRanking = (sql: Sql, since?: Date, until?: Date, size?: number) => ranking(sql, 'kills', since, until, size);
+/** Kills of outlaws (PK 1st stage and up): the heroes. */
+export const heroRanking = (sql: Sql, since?: Date, until?: Date, size?: number) => ranking(sql, 'heroes', since, until, size);
 export const resetRanking = (sql: Sql) => ranking(sql, 'resets');
 
 /** OpenMU's `GuildPosition` as stored in `GuildMember.Status`: NormalMember 1, GuildMaster 2, BattleMaster 3. */
@@ -78,7 +95,7 @@ export type RankedGuild ={ name: string; master: string; members: number; wins: 
  * The guilds by guild wars won since `since` (mu_plugins.guild_war, OpenMU's GuildWarLogPlugIn), then by
  * their players' resets. The month's ranking (`since` its start) lists only guilds that won a war in it.
  */
-export async function guildRanking(sql: Sql, since = new Date(0)): Promise<RankedGuild[]> {
+export async function guildRanking(sql: Sql, since = new Date(0), size = RANKING_SIZE): Promise<RankedGuild[]> {
   const rows = await sql`
     SELECT g."Name" AS name,
            COALESCE((SELECT c."Name" FROM guild."GuildMember" gm JOIN data."Character" c ON c."Id" = gm."Id"
@@ -91,7 +108,7 @@ export async function guildRanking(sql: Sql, since = new Date(0)): Promise<Ranke
              WHERE gm."GuildId" = g."Id" AND a."State" = 0 AND c."CharacterStatus" = 0) AS resets
     FROM guild."Guild" g
     ORDER BY wins DESC, resets DESC, name
-    LIMIT ${GUILD_RANKING_SIZE}
+    LIMIT ${size}
   `;
   return rows
     .map(r => ({ name: String(r.name), master: String(r.master), members: Number(r.members), wins: Number(r.wins), resets: Math.round(Number(r.resets)) }))

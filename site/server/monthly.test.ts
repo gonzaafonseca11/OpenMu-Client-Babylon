@@ -20,10 +20,18 @@ describe('monthly rankings', () => {
 });
 
 describe('ranking sizes', () => {
-  it('lists the 25 best players, and the 5 best guilds', async () => {
-    const { RANKING_SIZE, GUILD_RANKING_SIZE } = await import('./queries');
+  it('lists the 15 best of all time and the 7 best of the month, players and guilds alike', async () => {
+    const { RANKING_SIZE, MONTH_RANKING_SIZE } = await import('./queries');
     const now = Array.from({ length: 30 }, (_, i) => ({ id: `c${i}`, name: `P${i}`, class: 'DW', level: 1, resets: 100 + i }));
-    expect(monthlyResets(now, new Map()).length).toBe(25);
-    expect([RANKING_SIZE, GUILD_RANKING_SIZE]).toEqual([25, 5]);
+    expect(monthlyResets(now, new Map()).length).toBe(7);
+    expect([RANKING_SIZE, MONTH_RANKING_SIZE]).toEqual([15, 7]);
+  });
+});
+
+describe('hero kills', () => {
+  it('counts a kill as a hero\'s when the victim was an outlaw (HeroState PlayerKiller1stStage and up)', async () => {
+    const { isHeroKill } = await import('./queries');
+    // HeroState: New 0, Hero 1, LightHero 2, Normal 3, PlayerKillWarning 4, PlayerKiller1stStage 5, PlayerKiller2ndStage 6.
+    expect([0, 1, 2, 3, 4, 5, 6].map(isHeroKill)).toEqual([false, false, false, false, false, true, true]);
   });
 });

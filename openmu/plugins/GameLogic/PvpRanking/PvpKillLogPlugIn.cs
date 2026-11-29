@@ -30,6 +30,7 @@ public class PvpKillLogPlugIn : IAttackableGotKilledPlugIn
         CREATE SCHEMA IF NOT EXISTS mu_plugins;
         CREATE TABLE IF NOT EXISTS mu_plugins.pvp_kill (id bigserial PRIMARY KEY, killer_id uuid NOT NULL, victim_id uuid NOT NULL, at timestamptz NOT NULL DEFAULT now());
         CREATE INDEX IF NOT EXISTS pvp_kill_at ON mu_plugins.pvp_kill (at);
+        ALTER TABLE mu_plugins.pvp_kill ADD COLUMN IF NOT EXISTS victim_state smallint NOT NULL DEFAULT 3;
         """;
 
     private static string? connectionString;
@@ -51,12 +52,15 @@ public class PvpKillLogPlugIn : IAttackableGotKilledPlugIn
             return ValueTask.CompletedTask;
         }
 
+        // Read now, before anything else reacts to the death: an outlaw's killer is a hero (the site's heroes ranking).
+        var victimState = (short)victimCharacter.State;
+
         // Off the death path: the game never waits on the database for this.
         _ = Task.Run(async () =>
         {
             try
             {
-                await InsertAsync(killerCharacter.Id, victimCharacter.Id).ConfigureAwait(false);
+                await InsertAsync(killerCharacter.Id, victimCharacter.Id, victimState).ConfigureAwait(false);
             }
             catch (Exception ex)
             {
@@ -68,7 +72,7 @@ public class PvpKillLogPlugIn : IAttackableGotKilledPlugIn
 
     private static int Resets(Player player) => (int)(player.Attributes?[Stats.Resets] ?? 0f);
 
-    private static async Task InsertAsync(Guid killer, Guid victim)
+    private static async Task InsertAsync(Guid killer, Guid victim, short victimState)
     {
         await using var connection = new NpgsqlConnection(ConnectionString);
         await connection.OpenAsync().ConfigureAwait(false);
@@ -79,9 +83,10 @@ public class PvpKillLogPlugIn : IAttackableGotKilledPlugIn
             created = true;
         }
 
-        await using var insert = new NpgsqlCommand("INSERT INTO mu_plugins.pvp_kill (killer_id, victim_id) VALUES (@k, @v)", connection);
+        await using var insert = new NpgsqlCommand("INSERT INTO mu_plugins.pvp_kill (killer_id, victim_id, victim_state) VALUES (@k, @v, @s)", connection);
         insert.Parameters.AddWithValue("k", killer);
         insert.Parameters.AddWithValue("v", victim);
+        insert.Parameters.AddWithValue("s", victimState);
         await insert.ExecuteNonQueryAsync().ConfigureAwait(false);
     }
 }

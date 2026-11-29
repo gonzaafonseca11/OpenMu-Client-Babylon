@@ -42,6 +42,8 @@ export function siteRoleSql(c: Config): string {
     'CREATE SCHEMA IF NOT EXISTS mu_plugins;',
     'CREATE TABLE IF NOT EXISTS mu_plugins.pvp_kill (id bigserial PRIMARY KEY, killer_id uuid NOT NULL, victim_id uuid NOT NULL, at timestamptz NOT NULL DEFAULT now());',
     'CREATE INDEX IF NOT EXISTS pvp_kill_at ON mu_plugins.pvp_kill (at);',
+    // The victim's HeroState at the kill: an outlaw's killer counts for the heroes ranking.
+    'ALTER TABLE mu_plugins.pvp_kill ADD COLUMN IF NOT EXISTS victim_state smallint NOT NULL DEFAULT 3;',
     `GRANT USAGE ON SCHEMA mu_plugins TO ${role};`,
     // VIP accounts (OpenMU's Vip plugin reads them; the site's GM panel and payments write them).
     'CREATE TABLE IF NOT EXISTS mu_plugins.vip (account_id uuid PRIMARY KEY, until timestamptz NOT NULL, auto_renew boolean NOT NULL DEFAULT false, subscription_id text, updated_at timestamptz NOT NULL DEFAULT now());',

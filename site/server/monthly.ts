@@ -1,6 +1,6 @@
 ﻿import type { Database } from 'bun:sqlite';
 import type { RankedCharacter, ResetsNow } from './queries';
-import { RANKING_SIZE } from './queries';
+import { MONTH_RANKING_SIZE } from './queries';
 
 /**
  * The monthly rankings with prizes. Months are Argentina's (UTC-3, no summer time). The month's
@@ -27,10 +27,14 @@ export function monthlyResets(now: readonly ResetsNow[], snapshot: ReadonlyMap<s
     .map(c => ({ name: c.name, class: c.class, level: c.level, kills: 0, resets: c.resets - (snapshot.get(c.id) ?? Math.min(c.resets, GIFT_RESETS)) }))
     .filter(c => c.resets > 0)
     .sort((a, b) => b.resets - a.resets || b.level - a.level || a.name.localeCompare(b.name))
-    .slice(0, RANKING_SIZE);
+    .slice(0, MONTH_RANKING_SIZE);
 }
 
-type Source = { resetsNow: () => Promise<ResetsNow[]>; pk: (since: Date, until: Date) => Promise<RankedCharacter[]> };
+type Source = {
+  resetsNow: () => Promise<ResetsNow[]>;
+  pk: (since: Date, until: Date) => Promise<RankedCharacter[]>;
+  heroes: (since: Date, until: Date) => Promise<RankedCharacter[]>;
+};
 
 export function openMonthly(db: Database, source: Source) {
   const latest = db.query<{ month: string }, []>('SELECT month FROM months ORDER BY month DESC LIMIT 1');
@@ -70,7 +74,8 @@ export function openMonthly(db: Database, source: Source) {
     async resets(now = Date.now()): Promise<RankedCharacter[]> {
       return monthlyResets(await source.resetsNow(), snapshot(monthKey(now)));
     },
-    pk: (now = Date.now()) => source.pk(monthStart(monthKey(now)), new Date('9999-01-01')),
+    pk: async (now = Date.now()) => (await source.pk(monthStart(monthKey(now)), new Date('9999-01-01'))).slice(0, MONTH_RANKING_SIZE),
+    heroes: async (now = Date.now()) => (await source.heroes(monthStart(monthKey(now)), new Date('9999-01-01'))).slice(0, MONTH_RANKING_SIZE),
     winners: (): Winner[] => winners.all().map(w => ({ ...w, delivered: w.delivered === 1 })),
     deliver: (month: string, kind: string, place: number, done: boolean) => deliver.run(done ? 1 : 0, month, kind, place),
   };

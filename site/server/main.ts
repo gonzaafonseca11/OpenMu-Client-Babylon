@@ -3,7 +3,7 @@ import bcrypt from 'bcryptjs';
 import { join } from 'node:path';
 import { readFileSync } from 'node:fs';
 import { BurstLimit, bucketFor, clientIp } from '../../src/core/rateLimit';
-import { accountCharacters, accountEmail, accountHash, characterNames, findAccount, guildRanking, pkRanking, resetRanking, resetsNow } from './queries';
+import { accountCharacters, accountEmail, accountHash, characterNames, findAccount, guildRanking, heroRanking, MONTH_RANKING_SIZE, pkRanking, resetRanking, resetsNow } from './queries';
 import { monthKey, monthStart, openMonthly } from './monthly';
 import { clearedCookie, cookieValue, fingerprint, issue, read, sessionCookie } from './session';
 import { openCommunity } from './community';
@@ -57,7 +57,11 @@ const RANKING_TTL_MS = 60 * 1000;
 
 const sql = postgres(DATABASE_URL, { max: 4, idle_timeout: 60 });
 const community = openCommunity(SITE_DB_PATH);
-const monthly = openMonthly(community.database, { resetsNow: () => resetsNow(sql), pk: (since, until) => pkRanking(sql, since, until) });
+const monthly = openMonthly(community.database, {
+  resetsNow: () => resetsNow(sql),
+  pk: (since, until) => pkRanking(sql, since, until),
+  heroes: (since, until) => heroRanking(sql, since, until),
+});
 const monthTick = () => monthly.tick().catch(err => console.error('site monthly rankings failed:', err));
 void monthTick();
 setInterval(monthTick, 60_000).unref();
@@ -530,9 +534,11 @@ Sitemap: ${SITE_URL}/sitemap.xml
       if (req.method === 'GET' && path === '/api/ranking/pk') return json(await cached('pk', () => pkRanking(sql)));
       if (req.method === 'GET' && path === '/api/ranking/resets') return json(await cached('resets', () => resetRanking(sql)));
       if (req.method === 'GET' && path === '/api/ranking/pk-month') return json(await cached('pk-month', () => monthly.pk()));
+      if (req.method === 'GET' && path === '/api/ranking/heroes') return json(await cached('heroes', () => heroRanking(sql)));
+      if (req.method === 'GET' && path === '/api/ranking/heroes-month') return json(await cached('heroes-month', () => monthly.heroes()));
       if (req.method === 'GET' && path === '/api/ranking/resets-month') return json(await cached('resets-month', () => monthly.resets()));
       if (req.method === 'GET' && path === '/api/ranking/guilds') return json(await cached('guilds', () => guildRanking(sql)));
-      if (req.method === 'GET' && path === '/api/ranking/guilds-month') return json(await cached('guilds-month', () => guildRanking(sql, monthStart(monthKey(Date.now())))));
+      if (req.method === 'GET' && path === '/api/ranking/guilds-month') return json(await cached('guilds-month', () => guildRanking(sql, monthStart(monthKey(Date.now())), MONTH_RANKING_SIZE)));
       if (req.method === 'GET' && path === '/api/me') {
         const account = await sessionAccount(req);
         if (!account) return json({ error: 'No iniciaste sesión.' }, 401);

@@ -295,16 +295,17 @@ label.check { display: flex; gap: 8px; align-items: center; font-weight: 400; co
 .online .dot { width: 9px; height: 9px; border-radius: 50%; background: #3ddc84; animation: online-pulse 2s infinite; }
 @keyframes online-pulse { 50% { opacity: .35; } }
 
-/* Rankings page: resets and PK side by side, stacked on phones. */
-.rankings { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: start; }
+/* Rankings page: resets, PK, heroes and guilds in four columns, all time over the month; two on tablets, one on phones. */
+.rankings { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; align-items: start; }
 .rankings > * { min-width: 0; }
-/* The guilds' top 5 takes the whole row, under the players' two tables. */
-.rankings.guild-rankings { grid-template-columns: 1fr; margin-top: 20px; }
-@media (max-width: 900px) { .rankings { grid-template-columns: 1fr; } }
+.rankings .ranking .name small { display: block; font-weight: 400; font-size: 12px; color: var(--muted); }
+.rankings .ranking .name { white-space: normal; word-break: break-word; }
+@media (max-width: 1100px) { .rankings { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 600px) { .rankings { grid-template-columns: 1fr; } }
 .ban-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .ban-row .btn { flex: none; }
 .show-pass { display: flex; align-items: center; gap: 8px; font-weight: 400; cursor: pointer; }
 .show-pass input { width: auto; margin: 0; }
-/* Two five-column tables side by side need more than the 980px the other pages use. */
+/* Four tables side by side need more than the 980px the other pages use. */
 main:has(> #rankings:not([hidden])) { max-width: 1240px; }
-.rankings .ranking th, .rankings .ranking td { padding: 10px 12px; }
+.rankings .ranking th, .rankings .ranking td { padding: 8px 10px; }

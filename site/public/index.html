@@ -172,7 +172,7 @@
 
     <section id="rankings" class="panel" hidden>
       <h1>Rankings</h1>
-      <p class="hint">Los 25 mejores de cada uno y las 5 mejores guilds. Se actualizan cada minuto. En PK solo cuentan las kills entre personajes de 50 resets o más. Las guilds se ordenan por guerras de clanes ganadas y, si empatan, por los resets de sus jugadores.</p>
+      <p class="hint">Los 15 mejores de siempre y los 7 del mes. Se actualizan cada minuto. En PK y Héroes solo cuentan las kills entre personajes de 50 resets o más; un héroe es el que mata PKs. Las guilds se ordenan por guerras de clanes ganadas y, si empatan, por los resets de sus jugadores.</p>
 
       <h2 class="rank-title">De siempre</h2>
       <div class="rankings">
@@ -184,11 +184,13 @@
           <h2>PK</h2>
           <div class="table-wrap"><table class="ranking" data-ranking="pk" data-score="kills" data-score-label="Kills"></table></div>
         </div>
-      </div>
-      <div class="rankings guild-rankings">
+        <div>
+          <h2>Héroes</h2>
+          <div class="table-wrap"><table class="ranking" data-ranking="heroes" data-score="kills" data-score-label="PKs"></table></div>
+        </div>
         <div>
           <h2>Guilds</h2>
-          <div class="table-wrap"><table class="ranking" data-ranking="guilds" data-score="wins" data-score-label="Guerras ganadas"></table></div>
+          <div class="table-wrap"><table class="ranking" data-ranking="guilds" data-score="wins" data-score-label="Guerras"></table></div>
         </div>
       </div>
 
@@ -203,11 +205,13 @@
           <h2>PK del mes</h2>
           <div class="table-wrap"><table class="ranking" data-ranking="pk-month" data-score="kills" data-score-label="Kills"></table></div>
         </div>
-      </div>
-      <div class="rankings guild-rankings">
+        <div>
+          <h2>Héroes del mes</h2>
+          <div class="table-wrap"><table class="ranking" data-ranking="heroes-month" data-score="kills" data-score-label="PKs"></table></div>
+        </div>
         <div>
           <h2>Guilds del mes</h2>
-          <div class="table-wrap"><table class="ranking" data-ranking="guilds-month" data-score="wins" data-score-label="Guerras ganadas"></table></div>
+          <div class="table-wrap"><table class="ranking" data-ranking="guilds-month" data-score="wins" data-score-label="Guerras"></table></div>
         </div>
       </div>
     </section>

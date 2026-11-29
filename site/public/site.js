@@ -45,14 +45,13 @@ async function loadRanking(table) {
   }
   loaded.add(key);
   if (key.startsWith('guilds')) return showGuilds(table, body);
-  const head = el('tr', {}, el('th', {}, '#'), el('th', {}, 'Personaje'), el('th', {}, 'Clase'), el('th', { class: 'num' }, table.dataset.scoreLabel), el('th', { class: 'num' }, key.startsWith('pk') ? 'Resets' : 'Nivel'));
+  // Four tables a row: the class goes under the name, and the score is the one number.
+  const head = el('tr', {}, el('th', {}, '#'), el('th', {}, 'Personaje'), el('th', { class: 'num' }, table.dataset.scoreLabel));
   const rows = body.map((c, i) =>
     el('tr', { class: i < 3 ? `top${i + 1}` : '' },
       el('td', {}, String(i + 1)),
-      el('td', { class: 'name' }, c.name),
-      el('td', {}, c.class),
-      el('td', { class: 'num' }, fmt(c[table.dataset.score])),
-      el('td', { class: 'num' }, fmt(key.startsWith('pk') ? c.resets : c.level))
+      el('td', { class: 'name' }, c.name, el('small', {}, c.class)),
+      el('td', { class: 'num' }, fmt(c[table.dataset.score]))
     )
   );
   table.replaceChildren(el('thead', {}, head), el('tbody', {}, ...rows));
@@ -61,16 +60,12 @@ async function loadRanking(table) {
 
 /** The guilds: guild wars won, then their players' resets (site/server/queries.ts `guildRanking`). */
 function showGuilds(table, body) {
-  const head = el('tr', {}, el('th', {}, '#'), el('th', {}, 'Guild'), el('th', {}, 'Líder'), el('th', { class: 'num' }, 'Miembros'),
-    el('th', { class: 'num' }, 'Guerras ganadas'), el('th', { class: 'num' }, 'Resets'));
+  const head = el('tr', {}, el('th', {}, '#'), el('th', {}, 'Guild'), el('th', { class: 'num' }, 'Guerras'));
   const rows = body.map((g, i) =>
     el('tr', { class: i < 3 ? `top${i + 1}` : '' },
       el('td', {}, String(i + 1)),
-      el('td', { class: 'name' }, g.name),
-      el('td', {}, g.master),
-      el('td', { class: 'num' }, fmt(g.members)),
-      el('td', { class: 'num' }, fmt(g.wins)),
-      el('td', { class: 'num' }, fmt(g.resets))
+      el('td', { class: 'name', title: `${fmt(g.members)} miembros, ${fmt(g.resets)} resets` }, g.name, el('small', {}, g.master)),
+      el('td', { class: 'num' }, fmt(g.wins))
     )
   );
   table.replaceChildren(el('thead', {}, head), el('tbody', {}, ...rows));
