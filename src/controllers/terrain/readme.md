@@ -92,7 +92,8 @@ water, ground picks, minimap data and the base class for map objects. There is n
   `sit` / `pose` / `healing` (`versions/shared/maps/shared/terrain.ts`); a misplaced object's
   height: `terrain.objectFixups`. Turn the grass off: `terrain.grass: false`.
 - objects out and in, or tile flags cleared, where a world asks for it (ours): `terrain.edit` returns a
-  `MapEdit` (`mapEdits.ts`) or null, read at each load; `loadMapIntoScene` clears its tiles and swaps the records.
+  `MapEdit` (`mapEdits.ts`) or null, read at each load: `getTerrainData` writes its flags and floor into the parsed
+  ground before the mesh is built (`editTerrain`), `loadMapIntoScene` swaps the records (`editObjects`).
 - change how the ground is lit: `terrainLighting.ts` only, so the grass follows.
 - a new parse step: write it pure (no Babylon, no DOM), add a request kind to
   `terrainParse.worker.ts` and a wrapper with an inline fallback in `terrainParseClient.ts`.
@@ -100,7 +101,7 @@ water, ground picks, minimap data and the base class for map objects. There is n
 ## Tests
 - `versions/shared/maps/mapRows.golden.test.ts`: every world's overlays, snow bed, water, rest
   objects, lean boxes, fixups and grass, pinned across the move into the map folders.
-- `mapEdits.test.ts`: an edit drops and adds records and clears its tiles.
+- `mapEdits.test.ts`: an edit drops and adds records, sets and clears tile flags in order and lays its floor.
 - `mapTerrain.test.ts`: only Icarus hides its ground; rest objects and lean boxes and the
   nearest-object height fix from a registered entry.
 - `terrainGrassCards.test.ts`: a card the version lacks is never fetched.

@@ -65,6 +65,7 @@ import { World, type TerrainLayers } from '../../ecs/world';
 import { assetWorldNum } from '../assets/worldAssets';
 import { devQuery } from '../../core/devSeams';
 import { maps } from '../maps';
+import { editTerrain, mapEditFor } from './mapEdits';
 
 const TERRAIN_AMBIENT = 0;
 
@@ -114,6 +115,9 @@ export async function prepareTerrain(scene: Scene, map: ENUM_WORLD) {
     terrainMappingBytes,
     objsBuffer
   );
+  // A world's edit of this map (`MapTerrain.edit`, ours), before the ground is built from the arrays.
+  const edit = mapEditFor(map);
+  if (edit) editTerrain(edit, bulk);
 
   const lightName = `World${worldNum}/TerrainLight.OZJ`;
 

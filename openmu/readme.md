@@ -247,8 +247,10 @@ remaining second is not repeated (the remaining time is not public). Turn it off
   Backup `openmu-antes-sin-julia-20261129T1747.sql.gz`, rows in `julia-quitada-20261129T1747.csv`.
 
 ## Lorencia ring (our world)
-- The fountain's tiles (139-142 x 126-129) have their safe zone and no-move bits cleared in Lorencia's
-  `config."GameMapDefinition"."TerrainData"` (2026-11-29, `3 + y * 256 + x`), so players walk in and fight there; a
-  kill is an ordinary player kill (PK). The client draws the ring where `server.json` sets `lorenciaRing`.
-- Backup `openmu-antes-ring-20261129T1808.sql.gz` and the old bytes in `lorencia-terreno-antes-ring-20261129T1808.hex`.
-  Applies at the next restart.
+- Lorencia's `config."GameMapDefinition"."TerrainData"` (`3 + y * 256 + x`) matches the client's ring
+  (`versions/shared/maps/lorencia/ring.ts`): tiles 138-143 x 125-130 have no safe zone, the railing on the border
+  (all but the two middle tiles of each side) and the four guard tiles outside the corners are no-move. Players
+  walk in through the openings and fight there; a kill is an ordinary player kill (PK).
+- 2026-11-29: first a 4x4 ring (backup `openmu-antes-ring-20261129T1808.sql.gz`, old bytes
+  `lorencia-terreno-antes-ring-20261129T1808.hex`), then the 6x6 one (`openmu-antes-ring2-20261129T1830.sql.gz`,
+  `lorencia-terreno-antes-ring2-20261129T1830.hex`). Applies at the next restart.

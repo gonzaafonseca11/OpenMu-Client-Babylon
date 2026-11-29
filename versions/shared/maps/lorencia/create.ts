@@ -28,6 +28,8 @@ import { BonfireObject } from './bonfireObject';
 import { BridgeObject } from './bridgeObject';
 import { BridgeStoneObject } from './bridgeStoneObject';
 import { CandleObject } from './candleObject';
+import { RING_GUARD } from './ring';
+import { RingGuardObject } from './ringGuardObject';
 import { CannonObject } from './cannonObject';
 import { CarriageObject } from './carriageObject';
 import { CurtainObject } from './curtainObject';
@@ -204,6 +206,8 @@ terrain.MapTileObjects[133] = PoseBoxObject;
   for (var i = 0; i < 7; i++) terrain.MapTileObjects[140 + i] = FurnitureObject;
 
   terrain.MapTileObjects[150] = CandleObject;
+  // The Lorencia ring's corner guards (ours, ring.ts); the type is unused by the shipped .obj.
+  terrain.MapTileObjects[RING_GUARD] = RingGuardObject;
 
   for (var i = 0; i < 3; i++) terrain.MapTileObjects[151 + i] = BeerObject;
 
