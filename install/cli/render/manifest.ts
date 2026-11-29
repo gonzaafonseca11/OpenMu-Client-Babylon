@@ -84,7 +84,7 @@ export function manifestMixMaxRates(c: Config): Record<number, number> {
 export function manifestOptionDefaults(c: Config): Record<string, number | boolean> {
   const max: Record<string, number> = { fidelity: 2, fpsLimit: 6, lightingQuality: 2, materialQuality: 2, lootZen: 13 };
   // The loot page's switches, written 1 or 0.
-  const switches = ['lootFilter', 'dropTooltips', 'lootJewels', 'lootExcellent', 'lootAncient', 'lootHighLevel', 'lootOther'];
+  const switches = ['lootFilter', 'dropTooltips', 'lootJewels', 'lootExcellent', 'lootAncient', 'lootHighLevel', 'lootOther', 'helperItemFilters'];
   return Object.fromEntries(
     c.optionDefaults.split(',').flatMap((spec): [string, number | boolean][] => {
       const m = /^\s*(\w+)\s*=\s*(\d{1,2})\s*$/.exec(spec);

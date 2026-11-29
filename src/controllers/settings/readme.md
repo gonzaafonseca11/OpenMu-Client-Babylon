@@ -11,7 +11,7 @@ modules. The gameplay side of options (the server's saved hot keys, the mobile s
 - `onGameOptionsChanged(listener)`: subscribe; returns the unsubscribe.
 - `defaultGameOption(key)`: the fresh-install value (the Options window's Defaults).
 - `offerOptionDefaults(defaults)`: a world's `server.json` `optionDefaults` (`fidelity`, `fpsLimit`, `lightingQuality`, `materialQuality`,
-  and the Loot page: `lootFilter`, `dropTooltips`, `lootJewels`, `lootExcellent`, `lootAncient`, `lootHighLevel`, `lootOther`, `lootZen`),
+  the Loot page: `lootFilter`, `dropTooltips`, `lootJewels`, `lootExcellent`, `lootAncient`, `lootHighLevel`, `lootOther`, `lootZen`; `helperItemFilters`),
   applied once per browser (stamp in localStorage `mu_option_defaults`); a later offer applies only the keys added or changed.
 - `lootZen`'s range is a literal 0-13, the top of `LOOT_ZEN_STEPS` (`modules/drops`); `lootFilter.test.ts` checks that a saved
   top step survives a reload (it was cut to 9, 1,000,000, when the steps grew).

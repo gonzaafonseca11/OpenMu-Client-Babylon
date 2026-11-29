@@ -225,7 +225,7 @@ function parseMixMaxRates(raw: unknown): Record<number, number> {
 /** `optionDefaults`: Fidelity 0-2, the FPS cap step 0-6 (`FPS_LIMIT_STEPS`) and the lighting / material tiers 0-2, whole numbers; anything else is left out. */
 const OPTION_DEFAULT_RANGES = { fidelity: 2, fpsLimit: 6, lightingQuality: 2, materialQuality: 2, lootZen: 13 } as const;
 /** The loot page's switches (ours): true or false. */
-const OPTION_DEFAULT_SWITCHES = ['lootFilter', 'dropTooltips', 'lootJewels', 'lootExcellent', 'lootAncient', 'lootHighLevel', 'lootOther'] as const;
+const OPTION_DEFAULT_SWITCHES = ['lootFilter', 'dropTooltips', 'lootJewels', 'lootExcellent', 'lootAncient', 'lootHighLevel', 'lootOther', 'helperItemFilters'] as const;
 
 function parseOptionDefaults(raw: unknown): OptionDefaults {
   if (!isObject(raw)) return {};

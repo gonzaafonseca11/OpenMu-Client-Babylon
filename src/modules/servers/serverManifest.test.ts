@@ -105,6 +105,8 @@ describe('parseServerManifest', () => {
     const loot = { lootFilter: true, dropTooltips: true, lootOther: true, lootJewels: false, lootZen: 13, lootAncient: 1 };
     expect(parseServerManifest({ version: 1, settings: {}, optionDefaults: loot })?.optionDefaults).toEqual({ lootFilter: true, dropTooltips: true, lootOther: true, lootJewels: false, lootZen: 13 });
     expect(parseServerManifest({ version: 1, settings: {}, optionDefaults: { lootZen: 14 } })?.optionDefaults).toEqual({});
+    // The MU Helper's item filters, which let an extra item be 40 characters long.
+    expect(parseServerManifest({ version: 1, settings: {}, optionDefaults: { helperItemFilters: true } })?.optionDefaults).toEqual({ helperItemFilters: true });
   });
 
   it('reads restAnyWall, off on the original', () => {

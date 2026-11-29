@@ -835,6 +835,7 @@ export type OptionDefaults = Partial<
     | 'lootHighLevel'
     | 'lootOther'
     | 'lootZen'
+    | 'helperItemFilters'
   >
 >;
 

@@ -144,8 +144,8 @@ describe('server.json', () => {
   it('writes the starting options the config names (Classic, 30 FPS), and drops an unknown or bad one', () => {
     const json = JSON.parse(serverManifest({ ...domain, optionDefaults: 'fidelity=1, fpsLimit=1, lightingQuality=0, materialQuality=0, materialQuality=5, bloom=3, fpsLimit=x' }));
     expect(json.optionDefaults).toEqual({ fidelity: 1, fpsLimit: 1, lightingQuality: 0, materialQuality: 0 });
-    const loot = JSON.parse(serverManifest({ ...domain, optionDefaults: 'lootFilter=1, lootOther=1, lootJewels=0, lootZen=13, lootZen=14, lootAncient=2' }));
-    expect(loot.optionDefaults).toEqual({ lootFilter: true, lootOther: true, lootJewels: false, lootZen: 13 });
+    const loot = JSON.parse(serverManifest({ ...domain, optionDefaults: 'lootFilter=1, lootOther=1, lootJewels=0, lootZen=13, lootZen=14, lootAncient=2, helperItemFilters=1' }));
+    expect(loot.optionDefaults).toEqual({ lootFilter: true, lootOther: true, lootJewels: false, lootZen: 13, helperItemFilters: true });
     expect(parseServerManifest(loot)?.optionDefaults).toEqual(loot.optionDefaults);
     expect(parseServerManifest(json)?.optionDefaults).toEqual(json.optionDefaults);
   });

@@ -181,7 +181,7 @@ connect server's own list (`Servers.serverList`) is filled by `session/net.ts`.
   (`serverMixMaxRates`, read by `economy.ts` `mixCheck`). Anything else is left out; missing means `Mix.bmd`'s cap.
 - `optionDefaults` is what a player's browser starts on: `fidelity`, `lightingQuality` and `materialQuality` 0-2, `fpsLimit` 0-6 and
   `lootZen` 0-13 (whole numbers), and the Loot page's switches (`lootFilter`, `dropTooltips`, `lootJewels`, `lootExcellent`,
-  `lootAncient`, `lootHighLevel`, `lootOther`, true or false); anything else is left out. Once the fetch answers, `offerOptionDefaults`
+  `lootAncient`, `lootHighLevel`, `lootOther`, and the MU Helper's `helperItemFilters`, true or false); anything else is left out. Once the fetch answers, `offerOptionDefaults`
   (`controllers/settings`) applies them once per browser and later only what was added or changed, so a
   world for light machines starts everyone on Classic graphics at 30 FPS and the player's own picks stay.
 - Fetched from the root of the world's proxy host (`https://ws.<domain>/server.json`, or
