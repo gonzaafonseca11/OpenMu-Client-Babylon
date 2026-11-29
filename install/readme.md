@@ -158,10 +158,10 @@ everything the stack reads is rendered from `mu.env`, so `mu config` can change 
   lightest look also reads the lightest files. A player who turns the improvement off in Options keeps
   the originals.
 
-  `lorenciaRing` (`MU_LORENCIA_RING`, default off) turns Lorencia's fountain into a railed Lost Tower fighting
-  ring with no safe zone (tiles 138-143 x 125-130, `versions/shared/maps/lorencia/ring.ts`). Write the same flags
-  in OpenMU's Lorencia `TerrainData` too: no safe zone (bit 1) in the square, no-move (bit 4) on the railing and
-  the four guard tiles, or the server keeps it safe and lets players through the railing.
+  `lorenciaRing` (`MU_LORENCIA_RING`, default off) turns Lorencia's fountain into a round fighting ring, Elbeland's
+  floor disc, with no safe zone (the tiles whose middle is within 4 of (141, 128), `versions/shared/maps/lorencia/ring.ts`).
+  Clear the same tiles' safe zone and no-move bits (1 and 4) in OpenMU's Lorencia `TerrainData` too, or the server
+  keeps them safe and the fountain's middle blocked.
 
   `qualityPresetsOnly` (`mu config` > Features, `MU_QUALITY_PRESETS_ONLY`, default off) leaves
   only the preset row (Low, Classic, Enhanced, Ultra) in Options > Quality: the lighting, material

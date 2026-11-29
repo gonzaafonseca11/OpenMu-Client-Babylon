@@ -248,12 +248,12 @@ remaining second is not repeated (the remaining time is not public). Turn it off
 
 ## Lorencia ring (our world)
 - Lorencia's `config."GameMapDefinition"."TerrainData"` (`3 + y * 256 + x`) matches the client's ring
-  (`versions/shared/maps/lorencia/ring.ts`): tiles 138-143 x 125-130 have no safe zone, the railing on the border
-  (all but the two middle tiles of each side) and the four guard tiles outside the corners are no-move. Players
-  walk in through the openings and fight there; a kill is an ordinary player kill (PK).
-- 2026-11-29: first a 4x4 ring (backup `openmu-antes-ring-20261129T1808.sql.gz`, old bytes
-  `lorencia-terreno-antes-ring-20261129T1808.hex`), then the 6x6 one (`openmu-antes-ring2-20261129T1830.sql.gz`,
-  `lorencia-terreno-antes-ring2-20261129T1830.hex`). Applies at the next restart.
+  (`versions/shared/maps/lorencia/ring.ts`): the 52 tiles whose middle is within 4 of (141, 128) have no safe zone
+  and no block; the rest of Lorencia is the original's. Players walk in from any side and fight there; a kill is an
+  ordinary player kill (PK).
+- 2026-11-29: a 4x4 ring, then a railed 6x6, then this round one, written over the original bytes
+  (`lorencia-terreno-antes-ring-20261129T1808.hex`). Backups `openmu-antes-ring-20261129T1808`, `-ring2-20261129T1830`,
+  `-ring3-20261129T2343` (`.sql.gz`). Applies at the next restart.
 
 ## Silent Map for game masters (our world)
 - 2026-11-29: a WarpInfo (index 50, "Silent Map", level 1, 0 zen, `IsWarpable` false) and its ExitGate on map 40
