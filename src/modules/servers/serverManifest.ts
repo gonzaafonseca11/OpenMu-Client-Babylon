@@ -86,12 +86,14 @@ type ServerManifest = {
   readonly warps: readonly ExtraWarp[];
   /** Dialog.bmd pages the world rewrites, by page (`g_DialogScript`, 0-199): its own NPCs, its own words. */
   readonly dialogPages: Readonly<Record<number, string>>;
+  /** Chaos machine success caps the world raises, by mix id (`m_iMixID`, the OpenMU crafting number): 1-100. */
+  readonly mixMaxRates: Readonly<Record<number, number>>;
   /** Starting options for this world's players (light machines: Classic, 30 FPS), taken once per browser. */
   readonly optionDefaults: OptionDefaults;
 };
 
 /** What a manifest puts in force for its world. */
-type InForce = Pick<ServerManifest, 'settings' | 'loginTokens' | 'warps' | 'dialogPages'>;
+type InForce = Pick<ServerManifest, 'settings' | 'loginTokens' | 'warps' | 'dialogPages' | 'mixMaxRates'>;
 
 const SERVER_MANIFEST_VERSION = 1;
 
@@ -112,7 +114,7 @@ export const ORIGINAL_SETTINGS: ServerSettings = {
   englishSkillNames: false,
 };
 
-const ORIGINAL: InForce = { settings: ORIGINAL_SETTINGS, loginTokens: false, warps: [], dialogPages: {} };
+const ORIGINAL: InForce = { settings: ORIGINAL_SETTINGS, loginTokens: false, warps: [], dialogPages: {}, mixMaxRates: {} };
 
 const MODULE_ID = /^[a-z][a-z0-9_]{0,31}$/;
 const MAX_MODULES_OFF = 64;
@@ -202,6 +204,16 @@ function parseDialogPages(raw: unknown): Record<number, string> {
   return pages;
 }
 
+/** `mixMaxRates`: mix id 0-255 to a whole 1-100; anything else is left out. */
+function parseMixMaxRates(raw: unknown): Record<number, number> {
+  if (!isObject(raw)) return {};
+  const rates: Record<number, number> = {};
+  for (const [key, rate] of Object.entries(raw)) {
+    if (/^\d{1,3}$/.test(key) && Number(key) < 256 && typeof rate === 'number' && Number.isInteger(rate) && rate >= 1 && rate <= 100) rates[Number(key)] = rate;
+  }
+  return rates;
+}
+
 /** `optionDefaults`: Fidelity 0-2, the FPS cap step 0-6 (`FPS_LIMIT_STEPS`) and the lighting / material tiers 0-2, whole numbers; anything else is left out. */
 const OPTION_DEFAULT_RANGES = { fidelity: 2, fpsLimit: 6, lightingQuality: 2, materialQuality: 2 } as const;
 
@@ -272,13 +284,14 @@ export function parseServerManifest(raw: unknown): ServerManifest | null {
     ...parseModules(raw.modules),
     warps: parseWarps(raw.warps),
     dialogPages: parseDialogPages(raw.dialogPages),
+    mixMaxRates: parseMixMaxRates(raw.mixMaxRates),
     optionDefaults: parseOptionDefaults(raw.optionDefaults),
   };
 }
 
 const inForce = (manifest: ServerManifest | null): InForce =>
   manifest
-    ? { settings: manifest.settings, loginTokens: manifest.loginTokens, warps: manifest.warps, dialogPages: manifest.dialogPages }
+    ? { settings: manifest.settings, loginTokens: manifest.loginTokens, warps: manifest.warps, dialogPages: manifest.dialogPages, mixMaxRates: manifest.mixMaxRates }
     : ORIGINAL;
 
 /** What is in force, by manifest URL. */
@@ -407,6 +420,11 @@ export function serverWarps(): readonly ExtraWarp[] {
 /** The world's own text for a Dialog.bmd page (its `server.json` `dialogPages`), or undefined. */
 export function serverDialogPage(page: number): string | undefined {
   return worldInForce().dialogPages[page];
+}
+
+/** The chaos mix caps the world being played raises (its `server.json` `mixMaxRates`), by mix id. */
+export function serverMixMaxRates(): Readonly<Record<number, number>> {
+  return worldInForce().mixMaxRates;
 }
 
 /** Tests only: forget what this launch fetched. */

@@ -104,7 +104,7 @@ describe('client build', () => {
 
 describe('server.json', () => {
   it('holds the original behaviour by default, and offers login tokens: the plugin is in every image', () => {
-    expect(JSON.parse(serverManifest(domain))).toEqual({ version: 1, settings: ORIGINAL_SETTINGS, modulesOff: [], loginTokens: true, directLogin: false, directWorld: false, modules: [], warps: [], dialogPages: {}, optionDefaults: {} });
+    expect(JSON.parse(serverManifest(domain))).toEqual({ version: 1, settings: ORIGINAL_SETTINGS, modulesOff: [], loginTokens: true, directLogin: false, directWorld: false, modules: [], warps: [], dialogPages: {}, mixMaxRates: {}, optionDefaults: {} });
     expect(parseServerManifest(JSON.parse(serverManifest(domain)))?.loginTokens).toBe(true);
   });
 
@@ -118,6 +118,12 @@ describe('server.json', () => {
     const json = JSON.parse(serverManifest({ ...domain, dialogPages: '152=Thompson sells them, south of Aida.| bad |153=Go.' }));
     expect(json.dialogPages).toEqual({ 152: 'Thompson sells them, south of Aida.', 153: 'Go.' });
     expect(parseServerManifest(json)?.dialogPages).toEqual(json.dialogPages);
+  });
+
+  it('writes the chaos mix rate caps the config names, and drops a malformed one', () => {
+    const json = JSON.parse(serverManifest({ ...domain, mixMaxRates: '39=60, 300=50, 7=0, bad, 38=101' }));
+    expect(json.mixMaxRates).toEqual({ 39: 60 });
+    expect(parseServerManifest(json)?.mixMaxRates).toEqual(json.mixMaxRates);
   });
 
   it('writes the starting options the config names (Classic, 30 FPS), and drops an unknown or bad one', () => {

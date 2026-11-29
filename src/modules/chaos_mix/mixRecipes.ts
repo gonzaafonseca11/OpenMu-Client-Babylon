@@ -280,8 +280,8 @@ export type MixCheck = {
   chaosCharms: number;
 };
 
-/** `CMixRecipeMgr::CheckMixInventory`: `CheckRecipe`, then `CheckRecipeSimilarity`. */
-export function checkMix(recipes: readonly MixRecipe[], tray: readonly (Item | null)[]): MixCheck {
+/** `CMixRecipeMgr::CheckMixInventory`: `CheckRecipe`, then `CheckRecipeSimilarity`. `maxRates`: the world's raised caps by mix id (ours). */
+export function checkMix(recipes: readonly MixRecipe[], tray: readonly (Item | null)[], maxRates: Readonly<Record<number, number>> = {}): MixCheck {
   const items = mixItemsOf(tray);
   const charmBonus = items.reduce((sum, item) => sum + (item.charm ? item.count : 0), 0);
   const chaosCharms = items.filter(item => item.chaosCharm).length;
@@ -292,7 +292,7 @@ export function checkMix(recipes: readonly MixRecipe[], tray: readonly (Item | n
     if (!first) continue;
     check.recipe = recipe;
     check.firstItemType = first.type;
-    const values: Values = { total: 0, excellent: 0, equipment: 0, wing: 0, set: 0, nonJewel: 0, luck: false, firstLevel: first.level, maxRate: recipe.maxRate };
+    const values: Values = { total: 0, excellent: 0, equipment: 0, wing: 0, set: 0, nonJewel: 0, luck: false, firstLevel: first.level, maxRate: maxRates[recipe.mixId] ?? recipe.maxRate };
     for (const item of items) {
       if (item.luck) values.luck = true;
       if (item.special & SP.excellent) values.excellent += item.value;
@@ -303,7 +303,7 @@ export function checkMix(recipes: readonly MixRecipe[], tray: readonly (Item | n
       values.total += item.value;
     }
     let rate = Math.trunc(evaluateRate(recipe.rate, values));
-    rate = Math.min(rate, recipe.maxRate);
+    rate = Math.min(rate, values.maxRate);
     if (recipe.charmOption === 'A') rate += charmBonus;
     check.successRate = Math.min(rate, 100);
     check.requiredZen = recipe.zenType === 'A' || recipe.zenType === 'C' ? recipe.zen : recipe.zenType === 'B' ? check.successRate * recipe.zen : 0;

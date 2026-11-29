@@ -16,6 +16,7 @@ import { mixRecipes } from '@/controllers/assets';
 import { findFreeSlot } from '../inventory/inventoryFit';
 import { itemSize } from '../inventory';
 import { checkMix, isMixSource, recipeNameLines, type MixCheck } from '../chaos_mix/mixRecipes';
+import { serverMixMaxRates } from '../servers/serverManifest';
 import { socketsOf } from '@/controllers/item_rules';
 import {
   CHAOS_CARD_WIRE_STORAGE,
@@ -581,7 +582,7 @@ export const Economy = new (class _Economy {
 
   /** `CheckMixInventory`: the recipe the tray makes, against this window's `Mix.bmd` list. */
   get mixCheck(): MixCheck {
-    return checkMix(mixRecipes()?.[this.mixInventoryType] ?? [], this.mixItems);
+    return checkMix(mixRecipes()?.[this.mixInventoryType] ?? [], this.mixItems, serverMixMaxRates());
   }
 
   /**

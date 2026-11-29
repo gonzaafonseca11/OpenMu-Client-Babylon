@@ -70,6 +70,16 @@ export function manifestDialogPages(c: Config): Record<number, string> {
   );
 }
 
+/** `mixMaxRates` as `server.json` caps by mix id: `mixId=rate` per entry, an id past 255 or a rate outside 1-100 left out. */
+export function manifestMixMaxRates(c: Config): Record<number, number> {
+  return Object.fromEntries(
+    c.mixMaxRates.split(',').flatMap(spec => {
+      const m = /^\s*(\d{1,3})\s*=\s*(\d{1,3})\s*$/.exec(spec);
+      return m && Number(m[1]) < 256 && Number(m[2]) >= 1 && Number(m[2]) <= 100 ? [[Number(m[1]), Number(m[2])]] : [];
+    })
+  );
+}
+
 /** `optionDefaults` as `server.json` numbers: `fidelity`, `lightingQuality`, `materialQuality` 0-2 and `fpsLimit` 0-6 (FPS_LIMIT_STEPS), anything else left out. */
 export function manifestOptionDefaults(c: Config): Record<string, number> {
   const max: Record<string, number> = { fidelity: 2, fpsLimit: 6, lightingQuality: 2, materialQuality: 2 };
@@ -113,6 +123,8 @@ export function serverManifest(c: Config, modules: readonly ModuleEntry[] = []):
     warps: manifestWarps(c),
     // Quest dialog pages with the world's own words (its NPCs, its maps).
     dialogPages: manifestDialogPages(c),
+    // Chaos machine caps the world raised in OpenMU, so the window shows the rate the server rolls.
+    mixMaxRates: manifestMixMaxRates(c),
     // What a player's browser starts on (light machines: Classic, 30 FPS), taken once; their own picks stay.
     optionDefaults: manifestOptionDefaults(c),
   };

@@ -42,6 +42,17 @@ describe.skipIf(!existsSync(MIX))('the chaos machine recipes', () => {
     expect([0, 1, 2, 3].map(i => sourceStatus(check, i))).toEqual(['yes', 'yes', 'no', 'no']);
   });
 
+  it('caps a recipe at the world rate when the server raises it (3rd wings stage 2: 40, then 60)', () => {
+    const exc = sword({ lvl: 15, optionLevel: 7, isExcellent: true, excellentFlags: 63 });
+    const one = (group: number, num: number): Item => ({ group, num, durability: 1 });
+    const tray = [one(13, 53), one(13, 52), chaos, one(12, 30), one(12, 31), creation, ...Array.from({ length: 30 }, () => exc)];
+    const plain = checkMix(goblin, tray);
+    expect(plain).toMatchObject({ recipe: { mixId: 39 }, successRate: 40 });
+    expect(checkMix(goblin, tray, { 39: 60 }).successRate).toBeGreaterThan(40);
+    expect(checkMix(goblin, tray, { 39: 60 }).successRate).toBeLessThanOrEqual(60);
+    expect(checkMix(goblin, [creation, chaos], { 39: 60 }).successRate).toBe(90);
+  });
+
   it('prices the chaos weapon by the items put in', () => {
     const check = checkMix(chaosWeapon, [sword({ lvl: 4, optionLevel: 1 }), chaos]);
     expect(check.recipe?.mixId).toBe(1);

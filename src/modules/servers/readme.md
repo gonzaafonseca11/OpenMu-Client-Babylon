@@ -176,6 +176,9 @@ connect server's own list (`Servers.serverList`) is filled by `session/net.ts`.
 - `dialogPages` maps a Dialog.bmd page (0-199) to the world's own text for it, 1-300 characters, so
   a quest NPC can name the world's own NPCs and maps (`serverDialogPage`, read by
   `quests/questData.ts` `dialogScript`). Anything else is left out; missing means the pack's text.
+- `mixMaxRates` maps a chaos mix id (`m_iMixID`, the OpenMU crafting number, 0-255) to a success cap of 1-100
+  the world raised in OpenMU (`MaximumSuccessPercent`), so the window shows the rate the server rolls
+  (`serverMixMaxRates`, read by `economy.ts` `mixCheck`). Anything else is left out; missing means `Mix.bmd`'s cap.
 - `optionDefaults` is what a player's browser starts on: `fidelity`, `lightingQuality` and `materialQuality` 0-2 and `fpsLimit` 0-6 (whole
   numbers; anything else is left out). Once the fetch answers, `offerOptionDefaults`
   (`controllers/settings`) applies them once per browser and again only when they change, so a

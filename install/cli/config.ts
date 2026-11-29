@@ -84,6 +84,8 @@ export type Config = {
   extraWarps: string;
   /** Dialog.bmd pages this world rewrites, `page=text` separated by `|` (`server.json` `dialogPages`). */
   dialogPages: string;
+  /** Chaos machine success caps raised past the original, `mixId=rate` separated by `,` (`server.json` `mixMaxRates`). */
+  mixMaxRates: string;
   /** Starting options for new players, `option=value` separated by `,`: `fidelity`, `lightingQuality`, `materialQuality` 0-2, `fpsLimit` step 0-6 (`server.json` `optionDefaults`). */
   optionDefaults: string;
   /** The owner's ed25519 public key (base64url) baked into the client: modules it signed run in the page. Empty: none. */
@@ -147,6 +149,7 @@ const KEYS: Record<keyof Config, string> = {
   modulesOff: 'MU_MODULES_OFF',
   extraWarps: 'MU_EXTRA_WARPS',
   dialogPages: 'MU_DIALOG_PAGES',
+  mixMaxRates: 'MU_MIX_MAX_RATES',
   optionDefaults: 'MU_OPTION_DEFAULTS',
   moduleSigningKey: 'MU_MODULE_SIGNING_KEY',
   mail: 'MU_MAIL',
@@ -206,6 +209,7 @@ export const DEFAULTS: Config = {
   modulesOff: '',
   extraWarps: '',
   dialogPages: '',
+  mixMaxRates: '',
   optionDefaults: '',
   moduleSigningKey: '',
   mail: false,

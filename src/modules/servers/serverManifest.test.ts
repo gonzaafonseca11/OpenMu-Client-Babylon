@@ -56,6 +56,7 @@ describe('parseServerManifest', () => {
       modulesDropped: [],
       warps: [],
       dialogPages: {},
+      mixMaxRates: {},
       optionDefaults: {},
     });
     expect(parseServerManifest({ version: 1, settings: { retryLoginWhenConnected: true } })?.settings).toEqual({
@@ -69,6 +70,12 @@ describe('parseServerManifest', () => {
     const warps = [{ index: 24, name: 'Crywolf', level: 200, zen: 15000 }, { index: 'x', name: 'Bad', level: 1, zen: 1 }];
     expect(parseServerManifest({ version: 1, settings: {}, warps })?.warps).toEqual([warps[0]]);
     expect(parseServerManifest({ version: 1, settings: {} })?.warps).toEqual([]);
+  });
+
+  it('reads the chaos mix rate caps, keeping only a mix id 0-255 with a whole 1-100', () => {
+    const mixMaxRates = { '39': 60, '300': 50, '7': 0, '8': 101, '9': 2.5, x: 10, '10': '20' };
+    expect(parseServerManifest({ version: 1, settings: {}, mixMaxRates })?.mixMaxRates).toEqual({ 39: 60 });
+    expect(parseServerManifest({ version: 1, settings: {}, mixMaxRates: 'nope' })?.mixMaxRates).toEqual({});
   });
 
   it('reads dialog page texts, keeping only pages 0-199 with a short text', () => {
@@ -160,6 +167,7 @@ describe('parseServerManifest', () => {
       modulesDropped: [],
       warps: [],
       dialogPages: {},
+      mixMaxRates: {},
       optionDefaults: {},
     });
   });

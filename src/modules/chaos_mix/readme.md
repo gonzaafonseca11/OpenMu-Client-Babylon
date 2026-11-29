@@ -20,6 +20,8 @@ in the `Economy` store ([../economy/readme.md](../economy/readme.md)); this fold
 - `checkMix` ports `CMixRecipes` (MixMgr.cpp): every recipe of the open mix type in `Mix.bmd` is tried
   against the tray (`CheckRecipe`), the rate is its token formula (`EvaluateMixRate`), and the closest recipe
   (`CheckRecipeSimilarity`) tells which sources are still missing. `isMixSource` is what the tray accepts.
+- A raised cap (ours): the world's `server.json` `mixMaxRates` replaces a recipe's `Mix.bmd` cap by mix id, so the
+  window shows the rate a world that raised it in OpenMU rolls. Missing, the original cap.
 - The mix button is `Economy.mix`: zen, a matched recipe, its level and bag room, then the confirm box; it
   sends `ChaosMachineMixRequest` with the recipe's `m_iMixID`, which is OpenMU's crafting number
   (`ChaosMixHandlerPlugIn` looks the crafting up by it). Closing is `Economy.closeMix` (`CraftingDialogCloseRequest`).
@@ -74,4 +76,4 @@ in the `Economy` store ([../economy/readme.md](../economy/readme.md)); this fold
 - `jewelMix.test.ts`: the bag Lahap counts, the combine and dismantle requests and their zen, the refusals, the
   bundle and unbundle from the bag and that the right click is left alone on Classic or a world that does not allow it.
 - `mixRecipes.test.ts`: the seed sphere application recipes; the real `Mix.bmd` - the fruit, a +10 upgrade with and without luck, the closest
-  recipe's source statuses, the chaos weapon zen and what the tray accepts.
+  recipe's source statuses, the chaos weapon zen, what the tray accepts and a world's raised cap (3rd wings stage 2, 40 to 60).
