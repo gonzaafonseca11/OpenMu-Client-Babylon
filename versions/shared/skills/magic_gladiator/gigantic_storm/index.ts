@@ -1,7 +1,7 @@
 import { defineSkill } from '@/controllers/skills/define';
 import { DEG, randInt, whenClipKey } from '../../_shared';
 import { MODEL, RGBS, TEX } from '@/controllers/fx/recipes';
-import { spawnModel, type ModelHandle } from '@/controllers/fx/model';
+import { effectSlotFree, spawnModel, type ModelHandle } from '@/controllers/fx/model';
 import { emitBurst, entityPos, entityYaw, type ParticleRecipe, type RGB } from '@/controllers/fx/core';
 import { PlayerAction } from '@versions/shared/objects/enum';
 import { Step, cm, forwardOf, ticks } from '@/controllers/skills/visuals';
@@ -170,7 +170,8 @@ const mgGiganticStorm = (enh: boolean): Step => (at, c) =>
             }
             if (siteLt > 10 && randInt(2) === 0) rings.push({ x: fx0, z: fz0, lt: 20, alpha: 1, light: 1 });
             if (randInt(4) === 0) smokes.push({ x: fx0, y: s.y, z: fz0, scale: 2.8 + randInt(50) * 0.01, grav: (randInt(30) + 50) * 0.05, roll: randInt(360) * DEG, light: 1, lt: 22 });
-            if (randInt(4) === 0) {
+            // A stone is a CreateEffect: none while every effect slot is taken (ZzzEffect.cpp:336).
+            if (randInt(4) === 0 && effectSlotFree()) {
               const pos = s.clone();
               // HeadAngle = (0, 6.4-19.1, 0) turned by the chip's own random Angle[2]: backward along the way it faces.
               const turn = randInt(360);

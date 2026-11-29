@@ -22,6 +22,33 @@ afterAll(() => {
   engine.dispose();
 });
 
+// Gigantic Storm's rings and energy are BITMAP_MAGIC effects in the original, so `Effects[MAX_EFFECTS]` bounds them
+// (ZzzEffect.cpp:336). Uncapped, a fast caster's overlapping storms grew the decal pool into the thousands (ZeRo, a MG).
+describe('ticked decals', () => {
+  it('draws no new decal past the effect cap, and draws again once one is let go', async () => {
+    const { Ecs } = await import('../../ecs/current');
+    const { TerrainDecal } = await import('./moveTargetEffect');
+    const { MAX_EFFECTS } = await import('./model');
+    Ecs.world = { scene, mapParent: null, getTerrainHeight: () => 0 } as never;
+    const draw = vi.spyOn(TerrainDecal.prototype, 'draw').mockImplementation(() => {});
+    const storm = (n: number) => tickedLayer.spawn(scene, new Vector3(), { tick: fx => (fx.decal('Effect/Magic_Ground2.OZJ', [1, 1, 1], 0, 0, 1, 0), n-- > 0) });
+    const first = storm(1);
+    for (let i = 1; i < MAX_EFFECTS; i++) storm(100);
+    expect(draw).toHaveBeenCalledTimes(MAX_EFFECTS);
+    storm(0);
+    expect(draw).toHaveBeenCalledTimes(MAX_EFFECTS);
+    // The first ends on its next tick and lets its decal go; a new storm takes it.
+    tickedLayer.update?.(0, 0.05);
+    draw.mockClear();
+    storm(100);
+    expect(draw).toHaveBeenCalledTimes(1);
+    expect(first.alive).toBe(false);
+    draw.mockRestore();
+    tickedLayer.reset?.();
+    Ecs.world = null;
+  });
+});
+
 describe('ticked strips', () => {
   it('maxSegment: a segment whose tail centres lie further apart is not drawn (RenderJoints, ZzzEffectJoint.cpp:7071-7075)', () => {
     let strip: TailStrip | null = null;

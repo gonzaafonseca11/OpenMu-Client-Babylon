@@ -800,9 +800,13 @@ export function heroSkillEffect(o: ModelOptions, owner: Entity): ModelOptions {
   return owner.localPlayer ? { ...o, heroSkill: true } : o;
 }
 
+/** Whether CreateEffect would find a free slot (ZzzEffect.cpp:336): a skill that spawns its own models asks first. */
+export function effectSlotFree(heroSkill = false): boolean {
+  return heroSkill ? heroSkillsLive < MAX_SKILL_EFFECTS : live.size - heroSkillsLive < MAX_EFFECTS;
+}
+
 function spawn(scene: Scene, at: Vector3, opts: ModelOptions): EffectHandle {
-  const full = opts.heroSkill ? heroSkillsLive >= MAX_SKILL_EFFECTS : live.size - heroSkillsLive >= MAX_EFFECTS;
-  if (full) return DEAD_HANDLE;
+  if (!effectSlotFree(opts.heroSkill)) return DEAD_HANDLE;
   return spawnModel(scene, at, opts);
 }
 

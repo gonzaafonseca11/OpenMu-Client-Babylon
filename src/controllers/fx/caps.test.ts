@@ -4,7 +4,7 @@ import { Scene } from '@babylonjs/core/scene';
 import { Vector3 } from '@babylonjs/core/Maths/math.vector';
 import { Ecs } from '../../ecs/current';
 import { jointCount, jointLayer, MAX_JOINTS } from './joint';
-import { MAX_EFFECTS, MAX_SKILL_EFFECTS, modelLayer } from './model';
+import { effectSlotFree, MAX_EFFECTS, MAX_SKILL_EFFECTS, modelLayer } from './model';
 import { playBurst } from './bursts';
 
 vi.hoisted(() => {
@@ -60,6 +60,15 @@ describe('live caps', () => {
     expect(spawn(true).alive).toBe(false);
     // They never took one of the 200.
     expect(spawn().alive).toBe(false);
+  });
+
+  it('effectSlotFree: an effect a skill spawns itself (Gigantic Storm\'s stones) asks the same 200 slots first', () => {
+    const spawn = () => modelLayer.spawn(scene, new Vector3(), { model: 'Skill/fake.glb', seconds: 100 });
+    for (let i = 0; i < 199; i++) spawn();
+    expect(effectSlotFree()).toBe(true);
+    spawn();
+    expect(effectSlotFree()).toBe(false);
+    expect(effectSlotFree(true)).toBe(true);
   });
 
   it('the level-up rings count toward the joint cap', () => {

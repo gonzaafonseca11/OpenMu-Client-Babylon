@@ -7,6 +7,7 @@ import { Mesh, Texture, VertexBuffer, VertexData, type Scene, type StandardMater
 import type { TestScene } from '../render/scenes/testScene';
 import { TerrainDecal } from './moveTargetEffect';
 import { Ecs } from '../../ecs/current';
+import { MAX_EFFECTS } from './model';
 import {
   EFFECT_RENDERING_GROUP,
   LiveList,
@@ -560,14 +561,21 @@ const DECAL_MAX_SCALE = 4;
 /** Ground decals waiting for reuse, by texture. They belong to the map: `reset` drops them. */
 const decalPools = new Map<string, TerrainDecal[]>();
 let decalSeq = 0;
+/**
+ * Decals drawn now. A ticked decal is one of the original's effects (BITMAP_MAGIC rings, CreateEffect), so
+ * `Effects[MAX_EFFECTS]` bounds them (ZzzEffect.cpp:336); uncapped, overlapping storms grew the pool without end.
+ */
+let decalsLive = 0;
 
 function acquireDecal(texture: string): TerrainDecal | null {
   const world = Ecs.world;
-  if (!world) return null;
+  if (!world || decalsLive >= MAX_EFFECTS) return null;
+  decalsLive++;
   return decalPools.get(texture)?.pop() ?? new TerrainDecal(world, `fxTickedDecal${decalSeq++}`, texture, DECAL_MAX_SCALE);
 }
 
 function releaseDecal(texture: string, d: TerrainDecal): void {
+  decalsLive--;
   d.hide();
   let pool = decalPools.get(texture);
   if (!pool) {
@@ -746,6 +754,7 @@ function reset(): void {
   // The decal meshes belong to the map that is going away.
   for (const pool of decalPools.values()) for (const d of pool) d.dispose();
   decalPools.clear();
+  decalsLive = 0;
 }
 
 // ---- 3. the layer ----------------------------------------------------------
