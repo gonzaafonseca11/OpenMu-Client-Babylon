@@ -241,7 +241,7 @@ export const MoveCommandWindow = observer(() => {
     let cancelled = false;
     loadMoveReqList(serverSetting('englishMapNames')).then(
       list => {
-        if (!cancelled) setEntries(withServerWarps(list, serverWarps()));
+        if (!cancelled) setEntries(withServerWarps(list, serverWarps(), Hero.isGameMaster));
       },
       err => console.error('Could not load MoveReq_eng.bmd:', err)
     );

@@ -120,6 +120,15 @@ describe('server.json', () => {
     expect(parseServerManifest(json)?.warps).toEqual(json.warps);
   });
 
+  it('marks a warp for game masters only when the config ends it with gm', () => {
+    const json = JSON.parse(serverManifest({ ...domain, extraWarps: '50:Silent Map:1:0:44:gm;51:Other:1:0:gm' }));
+    expect(json.warps).toEqual([
+      { index: 50, name: 'Silent Map', level: 1, zen: 0, after: 44, gm: true },
+      { index: 51, name: 'Other', level: 1, zen: 0, gm: true },
+    ]);
+    expect(parseServerManifest(json)?.warps).toEqual(json.warps);
+  });
+
   it('writes the dialog pages the config replaces, and drops a malformed one', () => {
     const json = JSON.parse(serverManifest({ ...domain, dialogPages: '152=Thompson sells them, south of Aida.| bad |153=Go.' }));
     expect(json.dialogPages).toEqual({ 152: 'Thompson sells them, south of Aida.', 153: 'Go.' });

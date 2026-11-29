@@ -72,6 +72,11 @@ describe('parseServerManifest', () => {
     expect(parseServerManifest({ version: 1, settings: {} })?.warps).toEqual([]);
   });
 
+  it('keeps a warp marked for game masters only', () => {
+    const warps = [{ index: 50, name: 'Silent Map', level: 1, zen: 0, gm: true }, { index: 51, name: 'X', level: 1, zen: 1, gm: 'yes' }];
+    expect(parseServerManifest({ version: 1, settings: {}, warps })?.warps).toEqual([warps[0], { index: 51, name: 'X', level: 1, zen: 1 }]);
+  });
+
   it('keeps the row an extra warp goes under, and drops a bad one', () => {
     const warps = [{ index: 44, name: 'Loren Market', level: 10, zen: 18000, after: 2 }, { index: 45, name: 'X', level: 1, zen: 1, after: 'y' }];
     expect(parseServerManifest({ version: 1, settings: {}, warps })?.warps).toEqual([warps[0], { index: 45, name: 'X', level: 1, zen: 1 }]);

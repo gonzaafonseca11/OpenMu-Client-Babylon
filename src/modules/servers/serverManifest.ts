@@ -69,6 +69,8 @@ export type ExtraWarp = {
   readonly zen: number;
   /** The index of the row it goes under; missing, after the file's rows. */
   readonly after?: number;
+  /** For game masters only: other players never see the row (OpenMU refuses them, `WarpInfo.IsWarpable` false). */
+  readonly gm?: boolean;
 };
 
 type ServerManifest = {
@@ -193,9 +195,9 @@ function parseWarps(raw: unknown): ExtraWarp[] {
   const warps: ExtraWarp[] = [];
   for (const item of raw.slice(0, 32)) {
     if (!isObject(item)) continue;
-    const { index, name, level, zen, after } = item;
+    const { index, name, level, zen, after, gm } = item;
     if (!isCount(index, 255) || !isText(name, 32) || !isCount(level, 1000) || !isCount(zen, 100_000_000)) continue;
-    if (!warps.some(w => w.index === index)) warps.push({ index, name, level, zen, ...(isCount(after, 255) ? { after } : {}) });
+    if (!warps.some(w => w.index === index)) warps.push({ index, name, level, zen, ...(isCount(after, 255) ? { after } : {}), ...(gm === true ? { gm } : {}) });
   }
   return warps;
 }

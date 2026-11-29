@@ -254,3 +254,9 @@ remaining second is not repeated (the remaining time is not public). Turn it off
 - 2026-11-29: first a 4x4 ring (backup `openmu-antes-ring-20261129T1808.sql.gz`, old bytes
   `lorencia-terreno-antes-ring-20261129T1808.hex`), then the 6x6 one (`openmu-antes-ring2-20261129T1830.sql.gz`,
   `lorencia-terreno-antes-ring2-20261129T1830.hex`). Applies at the next restart.
+
+## Silent Map for game masters (our world)
+- 2026-11-29: a WarpInfo (index 50, "Silent Map", level 1, 0 zen, `IsWarpable` false) and its ExitGate on map 40
+  (tiles 227-229 x 25-27, a safe walkable spot). OpenMU's WarpAction lets only a GameMaster character use a warp
+  that is not warpable; the client shows the row to game masters only (`server.json` `warps` `gm`).
+- Backup `openmu-antes-silent-20261129T2052.sql.gz`. Live in the DB now; the Move window row comes with the next restart.

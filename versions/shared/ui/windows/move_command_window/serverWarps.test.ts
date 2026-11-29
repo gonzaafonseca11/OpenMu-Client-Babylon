@@ -17,6 +17,12 @@ describe('withServerWarps', () => {
     expect(withServerWarps([row(1, 'Arena')], [market]).map(e => e.index)).toEqual([1, 44]);
   });
 
+  it('shows a game masters\' row only to a game master', () => {
+    const silent = { index: 50, name: 'Silent Map', level: 1, zen: 0, gm: true };
+    expect(withServerWarps([row(2, 'Lorencia')], [silent]).map(e => e.index)).toEqual([2]);
+    expect(withServerWarps([row(2, 'Lorencia')], [silent], true).map(e => e.index)).toEqual([2, 50]);
+  });
+
   it('never repeats a warp the file already has', () => {
     expect(withServerWarps([row(24, 'Crywolf')], [{ index: 24, name: 'Other', level: 1, zen: 1 }])).toHaveLength(1);
   });
