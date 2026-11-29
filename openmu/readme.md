@@ -242,3 +242,6 @@ remaining second is not repeated (the remaining time is not public). Turn it off
   there is an ordinary player kill.
 - Backup `openmu-antes-sin-gens-20261129T1730.sql.gz`, the deleted spawn rows in `gens-npc-quitados-20261129T1730.csv`.
   Applies at the next restart.
+- Market Union Member Julia (547), who walked players between Lorencia and Loren Market, is deleted too (her two
+  spawns, 2026-11-29). Loren Market is still reached from the Move window (warp 44, level 200, 18,000 zen).
+  Backup `openmu-antes-sin-julia-20261129T1747.sql.gz`, rows in `julia-quitada-20261129T1747.csv`.
