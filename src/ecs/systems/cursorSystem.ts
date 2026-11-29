@@ -12,7 +12,7 @@ import { pickGround } from '../../controllers/terrain/terrainPick';
 import { Bag } from '../../modules/inventory';
 import type { CursorHover } from '@/controllers/interface/components/game_cursor';
 import type { Entity, ISystemFactory, World } from '../world';
-import { isAttackableEntity, isNpcOrTrapType } from './attackSystem';
+import { canAttackPlayer, isAttackableEntity, isNpcOrTrapType, isOtherPlayer } from './attackSystem';
 
 const SAMPLE_INTERVAL = 0.05;
 
@@ -35,6 +35,18 @@ function isDontMoveTile(world: World, x: number, y: number): boolean {
   return true;
 }
 
+/**
+ * The cursor over an entity: a drop, an NPC, or a target. A player is a target on `CheckAttack`, the rule the
+ * click uses (`canAttackPlayer`): Ctrl held, the duel enemy, an outlaw; the original shows CURSOR_ATTACK then.
+ */
+export function targetHover(world: World, target: Entity, ctrl: boolean): CursorHover | null {
+  if (target.droppedItem) return Bag.pickedItem ? null : 'get';
+  if (isNpcEntity(target)) return 'talk';
+  if (isAttackableEntity(world, target)) return 'attack';
+  if (isOtherPlayer(target) && canAttackPlayer(world, target, ctrl)) return 'attack';
+  return null;
+}
+
 export const CursorSystem: ISystemFactory = world => {
   const scene = world.scene;
 
@@ -52,12 +64,19 @@ export const CursorSystem: ISystemFactory = world => {
 
   let lastClientX = 0;
   let lastClientY = 0;
+  /** Ctrl down now: pressing it over a player turns the cursor without a mouse move. */
+  let ctrlHeld = false;
+  const trackCtrl = (ev: KeyboardEvent) => void (ctrlHeld = ev.ctrlKey);
+  window.addEventListener('keydown', trackCtrl);
+  window.addEventListener('keyup', trackCtrl);
+  window.addEventListener('blur', () => void (ctrlHeld = false));
 
   scene.onPointerObservable.add(ev => {
     if (ev.type !== PointerEventTypes.POINTERMOVE) return;
 
     lastClientX = ev.event.clientX;
     lastClientY = ev.event.clientY;
+    ctrlHeld = ev.event.ctrlKey;
   });
 
   function hoveredRestObject(): CursorHover | null {
@@ -92,16 +111,7 @@ export const CursorSystem: ISystemFactory = world => {
 
   function resolveHover(): CursorHover | null {
     const target = world.currentPointerTarget;
-
-    if (target) {
-      if (target.droppedItem) return Bag.pickedItem ? null : 'get';
-      if (isNpcEntity(target)) return 'talk';
-      if (isAttackableEntity(world, target)) return 'attack';
-
-      return null;
-    }
-
-    return hoveredRestObject();
+    return target ? targetHover(world, target, ctrlHeld) : hoveredRestObject();
   }
 
   let delay = 0;

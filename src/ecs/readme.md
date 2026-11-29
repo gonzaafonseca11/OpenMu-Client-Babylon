@@ -59,6 +59,8 @@ The entity world (miniplex) and the systems that step it every frame, in a fixed
   ([../../docs/guidelines/performance.md](../../docs/guidelines/performance.md)).
 
 ## Tests
+- `systems/cursorSystem.test.ts`: `targetHover` shows the attack cursor over a player when `CheckAttack` says so, as the
+  click does (`canAttackPlayer`: Ctrl held, the duel enemy, an outlaw), never in the safe zone; a monster keeps it.
 - `systems/appearanceSystem.test.ts`: the class head bare-headed and under each open helm, off under every other
   helm and in the Chaos Castle skin, and back on when the helm allows it (SetCharacterScale, ZzzCharacter.cpp:12114-12128);
   the class's own models (Monk sets, Dark Lord masks); a held item's `ItemObjectAttribute` mesh rules; a glove weapon
