@@ -43,7 +43,7 @@ import {
   parseTerrainLightOffThread,
   buildGroundOffThread,
 } from './terrainParseClient';
-import { getTilesList } from './getTilesList';
+import { getTilesList, tileFile } from './getTilesList';
 import {
   groundTiles,
   refreshGroundTile,
@@ -254,7 +254,7 @@ function createTileTextures(
     textureNames.map((t, i) =>
       createOZJTexture(
         scene,
-        `World${worldNum}/${t}.OZJ`.replace('.', `_${i}.`),
+        tileFile(worldNum, t).replace('.', `_${i}.`),
         tileBytes[i]
       )
     )

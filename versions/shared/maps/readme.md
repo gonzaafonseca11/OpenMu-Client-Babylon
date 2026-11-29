@@ -129,8 +129,9 @@ Some maps have no `spec.ts` (balgasrefuge, gmarea, karutan2, raklionboss) or no 
   Loren 77 and 84 are operate boxes the map draws (`valleyofloren/operateObject.ts`).
 - `bloodcastle/lampObject.test.ts`: the throne-room lamp's flare is `BITMAP_FLARE` too;
   `bloodcastle/candelabraObject.test.ts`: the candelabra's seven flares are 0.5 on any object scale.
-- `lorencia/ring.test.ts`: the `lorenciaRing` edit is off by default; on, it drops only the fountain, lays a 6x6 wooden
-  floor with no safe zone, blocks its railing but for the middle of each side, and stands a guard on each corner.
+- `lorencia/ring.test.ts`: the `lorenciaRing` edit is off by default; on, it drops only the fountain, lays a 6x6 Lost Tower
+  floor with no safe zone, blocks its railing but for the middle of each side, and stands a guard on each corner;
+  a Lost Tower brazier on each corner tile, skulls by a body inside, and Lost Tower's two tiles listed only while on.
 - `lorencia/houseWallObject.test.ts`: House Wall 02's window (122, BlendMesh 4) takes a fresh `(rand() % 4 + 4) * 0.1`
   every frame (ZzzObject.cpp:3752-3754); the other walls stay steady.
 - `lorencia/spec.test.ts`, `devias/spec.test.ts`: `MoveObject`'s blend mesh rows (`render.meshAnimations`):

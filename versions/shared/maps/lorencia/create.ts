@@ -28,8 +28,8 @@ import { BonfireObject } from './bonfireObject';
 import { BridgeObject } from './bridgeObject';
 import { BridgeStoneObject } from './bridgeStoneObject';
 import { CandleObject } from './candleObject';
-import { RING_GUARD } from './ring';
-import { RingGuardObject } from './ringGuardObject';
+import { RING_GUARD, RING_PROPS } from './ring';
+import { RingBodyObject, RingBrazierObject, RingGuardObject, RingSkullPileObject, RingSkullsObject } from './ringObjects';
 import { CannonObject } from './cannonObject';
 import { CarriageObject } from './carriageObject';
 import { CurtainObject } from './curtainObject';
@@ -206,8 +206,12 @@ terrain.MapTileObjects[133] = PoseBoxObject;
   for (var i = 0; i < 7; i++) terrain.MapTileObjects[140 + i] = FurnitureObject;
 
   terrain.MapTileObjects[150] = CandleObject;
-  // The Lorencia ring's corner guards (ours, ring.ts); the type is unused by the shipped .obj.
+  // The Lorencia ring's guards and Lost Tower props (ours, ring.ts); the shipped .obj uses none of these types.
   terrain.MapTileObjects[RING_GUARD] = RingGuardObject;
+  terrain.MapTileObjects[RING_PROPS.body] = RingBodyObject;
+  terrain.MapTileObjects[RING_PROPS.skulls] = RingSkullsObject;
+  terrain.MapTileObjects[RING_PROPS.skullPile] = RingSkullPileObject;
+  terrain.MapTileObjects[RING_PROPS.brazier] = RingBrazierObject;
 
   for (var i = 0; i < 3; i++) terrain.MapTileObjects[151 + i] = BeerObject;
 

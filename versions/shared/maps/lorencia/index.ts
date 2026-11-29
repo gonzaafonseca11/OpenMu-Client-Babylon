@@ -10,7 +10,7 @@ import {
 } from './spec';
 import { LORENCIA_SOUND } from './sound';
 import { LORENCIA_LIGHTING } from './lighting';
-import { lorenciaRing } from './ring';
+import { lorenciaRing, lorenciaTiles, RING_PROPS } from './ring';
 
 /**
  * Lorencia (World1 / Object1) - the map entry: identity and the per-world data the
@@ -49,12 +49,16 @@ const TAVERN: Room = {
 export const lorenciaLayer: MapLayer = {
   name: 'lorencia',
   worlds: WORLDS,
-  tiles: ROCK02_TILES,
+  // Lost Tower's two after them while the world's ring is on (ring.ts, ours).
+  get tiles() {
+    return lorenciaTiles(ROCK02_TILES);
+  },
   spawn: SPAWN,
   outdoor: OUTDOOR,
   rain: RAIN,
   clearColor: CLEAR_COLOR,
-  blendMeshes: LORENCIA_BLEND_MESHES,
+  // The ring's Lost Tower brazier keeps its additive coals (Lost Tower 23, mesh 1).
+  blendMeshes: { ...LORENCIA_BLEND_MESHES, [RING_PROPS.brazier]: 1 },
   effectOnly: LORENCIA_EFFECT_ONLY_TYPES,
   emissions: LORENCIA_EMISSIONS,
   render: { meshAnimations: LORENCIA_MESH_ANIMATIONS },

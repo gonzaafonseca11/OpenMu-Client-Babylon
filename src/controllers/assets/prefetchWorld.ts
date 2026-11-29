@@ -1,6 +1,6 @@
 import { ENUM_WORLD } from '@/core/types';
 import { downloadDataBytesBuffer } from './download';
-import { getTilesList } from '../terrain/getTilesList';
+import { getTilesList, tileFile } from '../terrain/getTilesList';
 import { assetWorldNum } from './worldAssets';
 
 /**
@@ -41,7 +41,7 @@ export function terrainFilesFor(map: ENUM_WORLD): string[] {
     `${folder}EncTerrain${worldNum}.map`,
     `${folder}TerrainLight.OZJ`,
     `${folder}EncTerrain${worldNum}.obj`,
-    ...getTilesList(map).map(tile => `${folder}${tile}.OZJ`),
+    ...getTilesList(map).map(tile => tileFile(worldNum, tile)),
   ];
 }
 
