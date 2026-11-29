@@ -180,6 +180,8 @@ everything the stack reads is rendered from `mu.env`, so `mu config` can change 
 
   `warps` (`MU_EXTRA_WARPS` in `mu.env`, default none) adds Move window rows the client's
   `MoveReq` file lacks, as `index:name:level:zen` separated by `;` (like `24:Crywolf:200:15000`).
+  A fifth `:index` puts the row under that one (`44:Loren Market:10:18000:2`, under Lorencia); without it, last.
+  The level here is only what the window shows: set the same `LevelRequirement` on the OpenMU `WarpInfo`.
   Each needs its OpenMU `WarpInfo` with that index, or the server refuses the warp.
 
   `dialogPages` (`MU_DIALOG_PAGES` in `mu.env`, default none) replaces quest dialog pages

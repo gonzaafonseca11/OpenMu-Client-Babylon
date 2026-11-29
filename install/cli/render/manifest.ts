@@ -53,10 +53,10 @@ export function manifestModulesOff(c: Config): string[] {
 }
 
 /** `extraWarps` as `server.json` rows: `index:name:level:zen` per entry, malformed ones left out. */
-export function manifestWarps(c: Config): { index: number; name: string; level: number; zen: number }[] {
+export function manifestWarps(c: Config): { index: number; name: string; level: number; zen: number; after?: number }[] {
   return c.extraWarps.split(';').flatMap(spec => {
-    const m = /^\s*(\d{1,3}):([^:;]{1,32}):(\d{1,4}):(\d{1,9})\s*$/.exec(spec);
-    return m ? [{ index: Number(m[1]), name: m[2].trim(), level: Number(m[3]), zen: Number(m[4]) }] : [];
+    const m = /^\s*(\d{1,3}):([^:;]{1,32}):(\d{1,4}):(\d{1,9})(?::(\d{1,3}))?\s*$/.exec(spec);
+    return m ? [{ index: Number(m[1]), name: m[2].trim(), level: Number(m[3]), zen: Number(m[4]), ...(m[5] ? { after: Number(m[5]) } : {}) }] : [];
   });
 }
 

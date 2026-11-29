@@ -10,6 +10,13 @@ describe('withServerWarps', () => {
     expect(list.map(e => [e.index, e.name, e.reqLevel, e.zen])).toEqual([[2, 'Lorencia', 10, 2000], [24, 'Crywolf', 200, 15000]]);
   });
 
+  it('puts a row under the one it names, and after the file when that row is missing', () => {
+    const market = { index: 44, name: 'Loren Market', level: 10, zen: 18000, after: 2 };
+    const list = withServerWarps([row(1, 'Arena'), row(2, 'Lorencia'), row(3, 'Noria')], [market]);
+    expect(list.map(e => e.index)).toEqual([1, 2, 44, 3]);
+    expect(withServerWarps([row(1, 'Arena')], [market]).map(e => e.index)).toEqual([1, 44]);
+  });
+
   it('never repeats a warp the file already has', () => {
     expect(withServerWarps([row(24, 'Crywolf')], [{ index: 24, name: 'Other', level: 1, zen: 1 }])).toHaveLength(1);
   });

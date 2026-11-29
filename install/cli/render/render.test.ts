@@ -114,6 +114,12 @@ describe('server.json', () => {
     expect(parseServerManifest(json)?.warps).toEqual(json.warps);
   });
 
+  it('writes the row an extra warp goes under when the config names one', () => {
+    const json = JSON.parse(serverManifest({ ...domain, extraWarps: '44:Loren Market:10:18000:2' }));
+    expect(json.warps).toEqual([{ index: 44, name: 'Loren Market', level: 10, zen: 18000, after: 2 }]);
+    expect(parseServerManifest(json)?.warps).toEqual(json.warps);
+  });
+
   it('writes the dialog pages the config replaces, and drops a malformed one', () => {
     const json = JSON.parse(serverManifest({ ...domain, dialogPages: '152=Thompson sells them, south of Aida.| bad |153=Go.' }));
     expect(json.dialogPages).toEqual({ 152: 'Thompson sells them, south of Aida.', 153: 'Go.' });

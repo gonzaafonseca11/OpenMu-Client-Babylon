@@ -72,6 +72,11 @@ describe('parseServerManifest', () => {
     expect(parseServerManifest({ version: 1, settings: {} })?.warps).toEqual([]);
   });
 
+  it('keeps the row an extra warp goes under, and drops a bad one', () => {
+    const warps = [{ index: 44, name: 'Loren Market', level: 10, zen: 18000, after: 2 }, { index: 45, name: 'X', level: 1, zen: 1, after: 'y' }];
+    expect(parseServerManifest({ version: 1, settings: {}, warps })?.warps).toEqual([warps[0], { index: 45, name: 'X', level: 1, zen: 1 }]);
+  });
+
   it('reads the chaos mix rate caps, keeping only a mix id 0-255 with a whole 1-100', () => {
     const mixMaxRates = { '39': 60, '300': 50, '7': 0, '8': 101, '9': 2.5, x: 10, '10': '20' };
     expect(parseServerManifest({ version: 1, settings: {}, mixMaxRates })?.mixMaxRates).toEqual({ 39: 60 });
