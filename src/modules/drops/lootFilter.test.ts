@@ -13,4 +13,9 @@ describe('zen pile filter', () => {
     expect(lootZenThreshold(LOOT_ZEN_MAX)).toBe(15_000_000);
     expect(lootZenThreshold(LOOT_ZEN_MAX + 3)).toBe(15_000_000);
   });
+
+  it('keeps the top step a player saved: the options range reaches it', async () => {
+    const { optionsFrom } = await import('@/controllers/settings/gameOptions');
+    expect(optionsFrom({ lootZen: LOOT_ZEN_MAX }).lootZen).toBe(LOOT_ZEN_MAX);
+  });
 });

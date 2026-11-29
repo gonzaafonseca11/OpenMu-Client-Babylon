@@ -81,12 +81,17 @@ export function manifestMixMaxRates(c: Config): Record<number, number> {
 }
 
 /** `optionDefaults` as `server.json` numbers: `fidelity`, `lightingQuality`, `materialQuality` 0-2 and `fpsLimit` 0-6 (FPS_LIMIT_STEPS), anything else left out. */
-export function manifestOptionDefaults(c: Config): Record<string, number> {
-  const max: Record<string, number> = { fidelity: 2, fpsLimit: 6, lightingQuality: 2, materialQuality: 2 };
+export function manifestOptionDefaults(c: Config): Record<string, number | boolean> {
+  const max: Record<string, number> = { fidelity: 2, fpsLimit: 6, lightingQuality: 2, materialQuality: 2, lootZen: 13 };
+  // The loot page's switches, written 1 or 0.
+  const switches = ['lootFilter', 'dropTooltips', 'lootJewels', 'lootExcellent', 'lootAncient', 'lootHighLevel', 'lootOther'];
   return Object.fromEntries(
-    c.optionDefaults.split(',').flatMap(spec => {
-      const m = /^\s*(\w+)\s*=\s*(\d)\s*$/.exec(spec);
-      return m && m[1] in max && Number(m[2]) <= max[m[1]] ? [[m[1], Number(m[2])]] : [];
+    c.optionDefaults.split(',').flatMap((spec): [string, number | boolean][] => {
+      const m = /^\s*(\w+)\s*=\s*(\d{1,2})\s*$/.exec(spec);
+      if (!m) return [];
+      const value = Number(m[2]);
+      if (switches.includes(m[1])) return value <= 1 ? [[m[1], value === 1]] : [];
+      return m[1] in max && value <= max[m[1]] ? [[m[1], value]] : [];
     })
   );
 }

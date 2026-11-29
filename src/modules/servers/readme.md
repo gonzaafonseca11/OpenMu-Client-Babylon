@@ -179,9 +179,10 @@ connect server's own list (`Servers.serverList`) is filled by `session/net.ts`.
 - `mixMaxRates` maps a chaos mix id (`m_iMixID`, the OpenMU crafting number, 0-255) to a success cap of 1-100
   the world raised in OpenMU (`MaximumSuccessPercent`), so the window shows the rate the server rolls
   (`serverMixMaxRates`, read by `economy.ts` `mixCheck`). Anything else is left out; missing means `Mix.bmd`'s cap.
-- `optionDefaults` is what a player's browser starts on: `fidelity`, `lightingQuality` and `materialQuality` 0-2 and `fpsLimit` 0-6 (whole
-  numbers; anything else is left out). Once the fetch answers, `offerOptionDefaults`
-  (`controllers/settings`) applies them once per browser and again only when they change, so a
+- `optionDefaults` is what a player's browser starts on: `fidelity`, `lightingQuality` and `materialQuality` 0-2, `fpsLimit` 0-6 and
+  `lootZen` 0-13 (whole numbers), and the Loot page's switches (`lootFilter`, `dropTooltips`, `lootJewels`, `lootExcellent`,
+  `lootAncient`, `lootHighLevel`, `lootOther`, true or false); anything else is left out. Once the fetch answers, `offerOptionDefaults`
+  (`controllers/settings`) applies them once per browser and later only what was added or changed, so a
   world for light machines starts everyone on Classic graphics at 30 FPS and the player's own picks stay.
 - Fetched from the root of the world's proxy host (`https://ws.<domain>/server.json`, or
   `http://<ip>:3000/server.json`), the one address every profile has (Caddy answers it on an

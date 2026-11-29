@@ -221,15 +221,18 @@ function parseMixMaxRates(raw: unknown): Record<number, number> {
 }
 
 /** `optionDefaults`: Fidelity 0-2, the FPS cap step 0-6 (`FPS_LIMIT_STEPS`) and the lighting / material tiers 0-2, whole numbers; anything else is left out. */
-const OPTION_DEFAULT_RANGES = { fidelity: 2, fpsLimit: 6, lightingQuality: 2, materialQuality: 2 } as const;
+const OPTION_DEFAULT_RANGES = { fidelity: 2, fpsLimit: 6, lightingQuality: 2, materialQuality: 2, lootZen: 13 } as const;
+/** The loot page's switches (ours): true or false. */
+const OPTION_DEFAULT_SWITCHES = ['lootFilter', 'dropTooltips', 'lootJewels', 'lootExcellent', 'lootAncient', 'lootHighLevel', 'lootOther'] as const;
 
 function parseOptionDefaults(raw: unknown): OptionDefaults {
   if (!isObject(raw)) return {};
-  const defaults: Record<string, number> = {};
+  const defaults: Record<string, number | boolean> = {};
   for (const [key, max] of Object.entries(OPTION_DEFAULT_RANGES)) {
     const value = raw[key];
     if (Number.isInteger(value) && (value as number) >= 0 && (value as number) <= max) defaults[key] = value as number;
   }
+  for (const key of OPTION_DEFAULT_SWITCHES) if (typeof raw[key] === 'boolean') defaults[key] = raw[key];
   return defaults;
 }
 

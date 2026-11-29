@@ -30,6 +30,22 @@ describe('offerOptionDefaults', () => {
     expect(GameOptions.fidelity).toBe(2);
   });
 
+  it('starts the loot filter where the world says, switches and zen step alike', () => {
+    stubStorage();
+    setGameOption('lootFilter', false);
+    expect(offerOptionDefaults({ lootFilter: true, lootOther: true, lootZen: 13 })).toBe(true);
+    expect([GameOptions.lootFilter, GameOptions.lootOther, GameOptions.lootZen]).toEqual([true, true, 13]);
+  });
+
+  it('applies only what the world added or changed, so the player keeps the rest', () => {
+    stubStorage();
+    offerOptionDefaults({ fidelity: 0, fpsLimit: 1 });
+    setGameOption('fidelity', 2);
+
+    expect(offerOptionDefaults({ fidelity: 0, fpsLimit: 1, lootFilter: true })).toBe(true);
+    expect([GameOptions.fidelity, GameOptions.lootFilter]).toEqual([2, true]);
+  });
+
   it('applies them again when the world changes them', () => {
     stubStorage();
     offerOptionDefaults({ fidelity: 0, fpsLimit: 1 });

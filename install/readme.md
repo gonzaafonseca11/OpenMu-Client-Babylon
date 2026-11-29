@@ -202,8 +202,10 @@ everything the stack reads is rendered from `mu.env`, so `mu config` can change 
   Ultra), `lightingQuality` and `materialQuality` 0-2 (the graphics tiers, Classic first) and
   `fpsLimit` 0-6 (uncapped, 30, 45, 60, 90, 120, 144 FPS); `lightingQuality=0,materialQuality=0,fpsLimit=1`
   suits light machines and keeps the improvements (`fidelity=0` also drops hold-to-walk and the
-  other gameplay helps while saving almost nothing). Each browser takes them once (again when they
-  change); the player's own picks stay.
+  other gameplay helps while saving almost nothing). The Loot page too: `lootFilter`, `dropTooltips`,
+  `lootJewels`, `lootExcellent`, `lootAncient`, `lootHighLevel`, `lootOther` as 1 or 0, and `lootZen` 0-13
+  (13 names zen piles from 15,000,000 up). Each browser takes them once, and later only what was added or
+  changed; the player's own picks of the rest stay.
 
   `loginTokens` (always `true`, nothing to set) says this world issues login tokens: our OpenMU
   plugin does (`openmu/readme.md`), and it is in every OpenMU image the installer builds. A client

@@ -96,6 +96,10 @@ describe('parseServerManifest', () => {
     expect(parseServerManifest({ version: 1, settings: {}, optionDefaults: { lightingQuality: 3 } })?.optionDefaults).toEqual({});
     expect(parseServerManifest({ version: 1, settings: {}, optionDefaults: { fidelity: 7, fpsLimit: 1.5 } })?.optionDefaults).toEqual({});
     expect(parseServerManifest({ version: 1, settings: {}, optionDefaults: 'nope' })?.optionDefaults).toEqual({});
+    // The loot page: switches as true or false, the zen step a whole 0-13.
+    const loot = { lootFilter: true, dropTooltips: true, lootOther: true, lootJewels: false, lootZen: 13, lootAncient: 1 };
+    expect(parseServerManifest({ version: 1, settings: {}, optionDefaults: loot })?.optionDefaults).toEqual({ lootFilter: true, dropTooltips: true, lootOther: true, lootJewels: false, lootZen: 13 });
+    expect(parseServerManifest({ version: 1, settings: {}, optionDefaults: { lootZen: 14 } })?.optionDefaults).toEqual({});
   });
 
   it('reads restAnyWall, off on the original', () => {

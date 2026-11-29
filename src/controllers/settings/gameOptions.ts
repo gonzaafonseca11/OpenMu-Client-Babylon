@@ -574,7 +574,8 @@ const RANGES: Partial<Record<keyof GameOptions, readonly [number, number]>> = {
   upscale: [0, 1],
   vignette: [0, 9],
   sunShafts: [0, 9],
-  lootZen: [0, 9],
+  // Literal: the top of LOOT_ZEN_STEPS (modules/drops), which this controller may not import; lootFilter.test.ts checks it.
+  lootZen: [0, 13],
   // Literal rather than `COMPARE_TOOLTIP_MAX`: itemCompare.ts imports this
   // module, so naming it here would close an import cycle.
   compareTooltips: [0, 2],
@@ -819,23 +820,57 @@ export function offerAutoMana(options: GameOptions, offered: boolean): boolean {
 }
 
 /** The options a world's `server.json` may start a browser on (`optionDefaults`). */
-export type OptionDefaults = Partial<Pick<GameOptions, 'fidelity' | 'fpsLimit' | 'lightingQuality' | 'materialQuality'>>;
+export type OptionDefaults = Partial<
+  Pick<
+    GameOptions,
+    | 'fidelity'
+    | 'fpsLimit'
+    | 'lightingQuality'
+    | 'materialQuality'
+    | 'lootFilter'
+    | 'dropTooltips'
+    | 'lootJewels'
+    | 'lootExcellent'
+    | 'lootAncient'
+    | 'lootHighLevel'
+    | 'lootOther'
+    | 'lootZen'
+  >
+>;
 
 /** The last `optionDefaults` this browser took, as JSON: taken once, again only when the world changes them. */
 const OPTION_DEFAULTS_KEY = 'mu_option_defaults';
+
+/** The entries of the last offer this browser took; none when it never took one or the record is unreadable. */
+function lastOffer(stamp: string | null): [string, unknown][] {
+  try {
+    const parsed: unknown = stamp ? JSON.parse(stamp) : [];
+    return Array.isArray(parsed) ? parsed.filter((e): e is [string, unknown] => Array.isArray(e) && typeof e[0] === 'string') : [];
+  } catch {
+    return [];
+  }
+}
 
 /**
  * A world's own starting options (light machines: Classic, 30 FPS), put in once per browser like the
  * mana potion above; what the player picks afterwards stays. True when they were applied.
  */
 export function offerOptionDefaults(defaults: OptionDefaults): boolean {
-  const entries = Object.entries(defaults).sort(([a], [b]) => (a < b ? -1 : 1)) as [keyof OptionDefaults, number][];
+  const entries = Object.entries(defaults).sort(([a], [b]) => (a < b ? -1 : 1)) as [keyof OptionDefaults, number | boolean][];
   const stamp = JSON.stringify(entries);
-  if (!entries.length || LocalStorage.load(OPTION_DEFAULTS_KEY) === stamp) return false;
+  const last = LocalStorage.load(OPTION_DEFAULTS_KEY);
+  if (!entries.length || last === stamp) return false;
 
+  // Only what the world added or changed since the last offer: the player's own picks of the rest stay.
+  const taken = new Map<string, unknown>(lastOffer(last));
   for (const [key, value] of entries) {
+    if (taken.get(key) === value) continue;
+    if (typeof value === 'boolean') {
+      setGameOption(key, value as never);
+      continue;
+    }
     const [min, max] = RANGES[key] ?? [value, value];
-    setGameOption(key, Math.max(min, Math.min(max, value)));
+    setGameOption(key, Math.max(min, Math.min(max, value)) as never);
   }
   LocalStorage.save(OPTION_DEFAULTS_KEY, stamp);
   return true;
