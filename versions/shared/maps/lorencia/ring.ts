@@ -8,8 +8,8 @@ export const RING_DISC = 250;
 
 /** The fountain's spout (105), corner blocks (127) and side walls (83), and the grass (20-27) in its basin. */
 const FOUNTAIN = new Set([105, 127, 83, 20, 21, 22, 23, 24, 25, 26, 27]);
-/** Just over the ground: Lorencia's town square stands at 165. */
-const FLOOR_Z = 166;
+/** The disc rises 11.4 from its rim to its top: its top just over the town square (165), where the feet stand. */
+const FLOOR_Z = 155;
 
 const inRing = (o: MapObjectRecord) => Math.hypot(o.pos.x / 100 - RING.x, o.pos.y / 100 - RING.y) <= RING.radius + 0.5;
 
