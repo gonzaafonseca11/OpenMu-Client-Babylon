@@ -245,3 +245,10 @@ remaining second is not repeated (the remaining time is not public). Turn it off
 - Market Union Member Julia (547), who walked players between Lorencia and Loren Market, is deleted too (her two
   spawns, 2026-11-29). Loren Market is still reached from the Move window (warp 44, level 200, 18,000 zen).
   Backup `openmu-antes-sin-julia-20261129T1747.sql.gz`, rows in `julia-quitada-20261129T1747.csv`.
+
+## Lorencia ring (our world)
+- The fountain's tiles (139-142 x 126-129) have their safe zone and no-move bits cleared in Lorencia's
+  `config."GameMapDefinition"."TerrainData"` (2026-11-29, `3 + y * 256 + x`), so players walk in and fight there; a
+  kill is an ordinary player kill (PK). The client draws the ring where `server.json` sets `lorenciaRing`.
+- Backup `openmu-antes-ring-20261129T1808.sql.gz` and the old bytes in `lorencia-terreno-antes-ring-20261129T1808.hex`.
+  Applies at the next restart.

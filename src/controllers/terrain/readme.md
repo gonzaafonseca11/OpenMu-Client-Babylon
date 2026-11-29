@@ -8,8 +8,8 @@ water, ground picks, minimap data and the base class for map objects. There is n
 ## Public API
 - `index.ts`: `MapTileObject` (the base class a map folder's object classes extend; import it only
   from code a map's `create.ts` loads) and the types - `MapTerrain` (`mapTerrain.ts`, a map's `terrain` field:
-  `overlays`, `snowBed`, `water`, `rest`, `leanCursor`, `objectFixups`, `grass`, `hidden`),
-  `TerrainOverlayName`, `RestObject`, `RestKind`, `MapObjectFixup`, `TerrainWaterSpec`; `TILE_CM`.
+  `overlays`, `snowBed`, `water`, `rest`, `leanCursor`, `objectFixups`, `grass`, `hidden`, `edit`),
+  `TerrainOverlayName`, `RestObject`, `RestKind`, `MapObjectFixup`, `MapEdit`, `MapObjectRecord`, `TerrainWaterSpec`; `TILE_CM`, `TWFlags`.
 - `loadMapIntoScene(world, map, pos?)` (`loadMapIntoScene.ts`): queue a warp to `map`.
 - `objectRecords.ts`: `MapObjectRecord` and `placesObject(record)`, which records become objects
   (inside the block grid, finite, a type with a model; World7 places one at -515).
@@ -91,6 +91,8 @@ water, ground picks, minimap data and the base class for map objects. There is n
 - a sit / pose / healing object: `terrain.rest` (and `leanCursor`) on its entry, built with
   `sit` / `pose` / `healing` (`versions/shared/maps/shared/terrain.ts`); a misplaced object's
   height: `terrain.objectFixups`. Turn the grass off: `terrain.grass: false`.
+- objects out and in, or tile flags cleared, where a world asks for it (ours): `terrain.edit` returns a
+  `MapEdit` (`mapEdits.ts`) or null, read at each load; `loadMapIntoScene` clears its tiles and swaps the records.
 - change how the ground is lit: `terrainLighting.ts` only, so the grass follows.
 - a new parse step: write it pure (no Babylon, no DOM), add a request kind to
   `terrainParse.worker.ts` and a wrapper with an inline fallback in `terrainParseClient.ts`.
@@ -98,6 +100,7 @@ water, ground picks, minimap data and the base class for map objects. There is n
 ## Tests
 - `versions/shared/maps/mapRows.golden.test.ts`: every world's overlays, snow bed, water, rest
   objects, lean boxes, fixups and grass, pinned across the move into the map folders.
+- `mapEdits.test.ts`: an edit drops and adds records and clears its tiles.
 - `mapTerrain.test.ts`: only Icarus hides its ground; rest objects and lean boxes and the
   nearest-object height fix from a registered entry.
 - `terrainGrassCards.test.ts`: a card the version lacks is never fetched.

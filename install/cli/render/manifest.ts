@@ -109,6 +109,7 @@ export function serverManifest(c: Config, modules: readonly ModuleEntry[] = []):
       englishMapNames: c.englishMapNames,
       englishItemNames: c.englishItemNames,
       englishSkillNames: c.englishSkillNames,
+      lorenciaRing: c.lorenciaRing,
     },
     modulesOff: manifestModulesOff(c),
     // Our OpenMU plugin issues them, and it is in every OpenMU image the installer builds (openmu/Dockerfile).

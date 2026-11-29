@@ -72,6 +72,8 @@ export type Config = {
   liteAssetsAllTiers: boolean;
   /** `server.json`: Options > Quality keeps only the presets, the lighting and material rows hidden (off = every row, the original). */
   qualityPresetsOnly: boolean;
+  /** Lorencia's fountain becomes a fighting ring (`server.json` `lorenciaRing`); OpenMU's Lorencia tiles must be freed too. */
+  lorenciaRing: boolean;
   /** `server.json`: map names in English whatever the player's language (off = the original, from the language pack). */
   englishMapNames: boolean;
   /** `server.json`: item names in English whatever the player's language (off = the original, from the language pack). */
@@ -143,6 +145,7 @@ const KEYS: Record<keyof Config, string> = {
   liteAssets: 'MU_LITE_ASSETS',
   liteAssetsAllTiers: 'MU_LITE_ASSETS_ALL_TIERS',
   qualityPresetsOnly: 'MU_QUALITY_PRESETS_ONLY',
+  lorenciaRing: 'MU_LORENCIA_RING',
   englishMapNames: 'MU_ENGLISH_MAP_NAMES',
   englishItemNames: 'MU_ENGLISH_ITEM_NAMES',
   englishSkillNames: 'MU_ENGLISH_SKILL_NAMES',
@@ -203,6 +206,7 @@ export const DEFAULTS: Config = {
   liteAssets: false,
   liteAssetsAllTiers: false,
   qualityPresetsOnly: false,
+  lorenciaRing: false,
   englishMapNames: false,
   englishItemNames: false,
   englishSkillNames: false,

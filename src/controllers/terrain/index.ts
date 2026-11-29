@@ -4,7 +4,9 @@
 export type { MapTerrain, TerrainOverlayName } from './mapTerrain';
 // The base class map folders extend; load it only from a map's create.ts (dynamic import).
 export { MapTileObject } from './mapTileObject';
+export type { MapEdit } from './mapEdits';
 export type { MapObjectFixup } from './mapObjectFixups';
+export type { MapObjectRecord } from './objectRecords';
 export type { RestKind, RestObject } from './restObjects';
 export type { TerrainWaterSpec } from './terrainWater';
-export { TILE_CM } from './consts';
+export { TILE_CM, TWFlags } from './consts';

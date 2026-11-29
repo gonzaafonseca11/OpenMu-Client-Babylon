@@ -12,6 +12,7 @@ import {
   type PreparedTerrain,
 } from './getTerrainData';
 import { applyMapObjectFixups } from './mapObjectFixups';
+import { applyMapEdit, mapEditFor } from './mapEdits';
 import { evictContainers } from '../assets/modelLoader';
 import { assetWorldNum } from '../assets/worldAssets';
 import { Vector3 } from '../render/babylon/exports';
@@ -411,7 +412,8 @@ async function runLoad(
 
     await loadWorld(world);
 
-    const filteredObjects = objects;
+    const edit = mapEditFor(map);
+    const filteredObjects = edit ? applyMapEdit(edit, objects, SetTerrainFlags) : objects;
 
     applyMapObjectFixups(map, filteredObjects);
 

@@ -1,3 +1,4 @@
+import type { MapEdit } from './mapEdits';
 import type { MapObjectFixup } from './mapObjectFixups';
 import type { RestObject } from './restObjects';
 import type { TerrainWaterSpec } from './terrainWater';
@@ -30,4 +31,6 @@ export type MapTerrain = {
   readonly grass?: boolean;
   /** The ground mesh is not drawn, only kept for its heights (`loadMapIntoScene.ts`). */
   readonly hidden?: boolean;
+  /** What the world asks changed in the shipped objects and tiles, read at each load; null for nothing (`mapEdits.ts`, ours). */
+  readonly edit?: () => MapEdit | null;
 };

@@ -87,6 +87,12 @@ describe('config file', () => {
     expect(envToConfig({}).liteAssets).toBe(false);
   });
 
+  it('stores the Lorencia ring as MU_LORENCIA_RING, off unless set', () => {
+    expect(configToEnv({ ...config, lorenciaRing: true }).MU_LORENCIA_RING).toBe('on');
+    expect(envToConfig({ MU_LORENCIA_RING: 'on' }).lorenciaRing).toBe(true);
+    expect(envToConfig({}).lorenciaRing).toBe(false);
+  });
+
   it('stores the presets-only quality page as MU_QUALITY_PRESETS_ONLY, off unless set', () => {
     expect(configToEnv({ ...config, qualityPresetsOnly: true }).MU_QUALITY_PRESETS_ONLY).toBe('on');
     expect(envToConfig({ MU_QUALITY_PRESETS_ONLY: 'on' }).qualityPresetsOnly).toBe(true);

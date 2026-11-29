@@ -42,6 +42,8 @@ type ServerSettings = {
   readonly englishItemNames: boolean;
   /** Skill names in English whatever the language (ours: the original takes them from the language pack). */
   readonly englishSkillNames: boolean;
+  /** Lorencia's fountain becomes a fighting ring with no safe zone (ours: the original has the fountain); the server must free those tiles. */
+  readonly lorenciaRing: boolean;
 };
 
 /** One module the world streams to its players (docs/module_streaming.md, phase 5). */
@@ -114,6 +116,7 @@ export const ORIGINAL_SETTINGS: ServerSettings = {
   englishMapNames: false,
   englishItemNames: false,
   englishSkillNames: false,
+  lorenciaRing: false,
 };
 
 const ORIGINAL: InForce = { settings: ORIGINAL_SETTINGS, loginTokens: false, warps: [], dialogPages: {}, mixMaxRates: {} };
@@ -142,6 +145,7 @@ const SETTING_TYPES: { readonly [K in keyof ServerSettings]: 'boolean' } = {
   englishMapNames: 'boolean',
   englishItemNames: 'boolean',
   englishSkillNames: 'boolean',
+  lorenciaRing: 'boolean',
 };
 
 const CACHE_KEY = 'mu_server_manifests';

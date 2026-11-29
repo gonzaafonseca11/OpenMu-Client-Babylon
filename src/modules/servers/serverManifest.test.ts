@@ -120,6 +120,11 @@ describe('parseServerManifest', () => {
   });
 
   // A world for light machines may leave only the quality presets in Options.
+  it('reads lorenciaRing, off on the original', () => {
+    expect(ORIGINAL_SETTINGS.lorenciaRing).toBe(false);
+    expect(parseServerManifest({ version: 1, settings: { lorenciaRing: true } })?.settings.lorenciaRing).toBe(true);
+  });
+
   it('reads qualityPresetsOnly, off on the original', () => {
     expect(ORIGINAL_SETTINGS.qualityPresetsOnly).toBe(false);
     expect(parseServerManifest({ version: 1, settings: { qualityPresetsOnly: true } })?.settings.qualityPresetsOnly).toBe(true);

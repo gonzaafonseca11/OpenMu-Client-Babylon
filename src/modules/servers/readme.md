@@ -232,6 +232,9 @@ connect server's own list (`Servers.serverList`) is filled by `session/net.ts`.
 - `liteAssetsAllTiers`: the copies also go to Classic players (whose preset leaves the improvement
   off) unless the player turned it off by hand (`improvementChoice`). Off (the original), only
   Enhanced and Ultra take them. The Options box still shows the preset's choice on Classic.
+- `lorenciaRing`: Lorencia's fountain (tiles 139-142 x 126-129) becomes a fenced ring with no safe zone
+  (`versions/shared/maps/lorencia/ring.ts`, through `MapTerrain.edit`). The server must free the same tiles in
+  its Lorencia terrain, or it still refuses the walk and the attack. Off (the original), the fountain stays.
 - `qualityPresetsOnly`: Options > Quality keeps only the presets; the rows marked `presetsDecide`
   (lighting, materials and their sliders) are hidden (`options/gating.ts` `hiddenRow`). Off (the
   original), every row shows.
