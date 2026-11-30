@@ -1,7 +1,7 @@
 import type { Sql, TransactionSql } from 'postgres';
-import { durabilityFor, experienceForLevel } from './gm';
+import { durabilityFor, experienceForLevel, giveItem, itemOptions } from './gm';
 import { InventoryConstants } from '../../src/core/inventoryConstants';
-import { boxes, classSwap, classTarget, ITEM_PACKS, itemCount, MASTER_PACK, planUnequip, RESET_PACKS, type CharacterState, type ProductId } from './shop';
+import { bagNeeds, boxes, classSwap, FENRIR_GOLD, classTarget, ITEM_PACKS, itemCount, MASTER_PACK, planUnequip, RESET_PACKS, type CharacterState, type ProductId } from './shop';
 
 /**
  * Puts a paid shop order on its character (site/readme.md, "Shop"). The caller has checked the
@@ -44,17 +44,46 @@ const ROOM_FOR_ITEMS = (n: number) => `Vaciá el inventario: necesita ${n} ${n =
 
 /** Before paying: whether what the order puts in the bag fits there now; the reason when it does not. */
 export async function shopRoom(sql: Sql, characterId: string, product: ProductId): Promise<string | null> {
-  const count = itemCount(product);
-  if (product !== 'classChange' && !count) return null;
+  const needs = bagNeeds(product);
+  if (product !== 'classChange' && !needs.length) return null;
   const [ch] = await sql`SELECT "InventoryId" AS inv FROM data."Character" WHERE "Id" = ${characterId}`;
   if (!ch?.inv) return 'No se encontró el inventario del personaje.';
   const { bag, worn } = await bagItems(sql, String(ch.inv));
-  if (count) return planUnequip(bag, boxes(count), InventoryConstants.InventoryRows) ? null : ROOM_FOR_ITEMS(count);
+  if (product === 'fenrirGold') return planUnequip(bag, needs, InventoryConstants.InventoryRows) ? null : ROOM_FOR_FENRIR;
+  if (needs.length) return planUnequip(bag, needs, InventoryConstants.InventoryRows) ? null : ROOM_FOR_ITEMS(needs.length);
   return planUnequip(bag, worn, InventoryConstants.InventoryRows) ? null : ROOM_FOR_WORN(worn.length);
+}
+
+const ROOM_FOR_FENRIR = 'Vaciá el inventario: el Fenrir necesita un lugar libre de 2x2.';
+
+/**
+ * Gold Fenrirs players hold: in the bag of a character of a normal account (the rankings' filter),
+ * so Game Masters' and banned test accounts' ones do not count.
+ */
+export async function goldFenrirCount(sql: Sql): Promise<number> {
+  const [row] = await sql`
+    SELECT count(DISTINCT i."Id") AS n FROM data."Item" i
+    JOIN config."ItemDefinition" d ON d."Id" = i."DefinitionId" AND d."Group" = ${FENRIR_GOLD.group} AND d."Number" = ${FENRIR_GOLD.number}
+    JOIN data."ItemOptionLink" l ON l."ItemId" = i."Id"
+    JOIN config."IncreasableItemOption" o ON o."Id" = l."ItemOptionId" AND o."Number" = ${FENRIR_GOLD.option}
+    JOIN config."ItemOptionType" t ON t."Id" = o."OptionTypeId" AND t."Name" = 'Gold Fenrir Option'
+    JOIN data."Character" c ON c."InventoryId" = i."ItemStorageId"
+    JOIN data."Account" a ON a."Id" = c."AccountId"
+    WHERE a."State" = 0 AND c."CharacterStatus" = 0 AND NOT a."IsBot" AND NOT a."IsTemplate"`;
+  return Number(row?.n ?? 0);
 }
 
 /** Applies the order; an error text when it cannot (it is kept and tried again later). */
 export async function applyOrder(sql: Sql, characterId: string, product: ProductId, param: string, pointsPerReset: number): Promise<{ error: string } | { ok: true }> {
+  if (product === 'fenrirGold') {
+    const [def] = await sql`SELECT "Id" AS id FROM config."ItemDefinition" WHERE "Group" = ${FENRIR_GOLD.group} AND "Number" = ${FENRIR_GOLD.number}`;
+    const [ch] = await sql`SELECT "Name" AS name FROM data."Character" WHERE "Id" = ${characterId}`;
+    if (!def || !ch) return { error: 'No se encontró el personaje o el Fenrir.' };
+    const gold = (await itemOptions(sql, String(def.id))).filter(o => o.kind === 'fenrir' && o.number === FENRIR_GOLD.option);
+    if (!gold.length) return { error: 'No se encontró la opción dorada del Fenrir.' };
+    const given = await giveItem(sql, { character: String(ch.name), definitionId: String(def.id), level: 0, skill: false, options: gold.map(o => ({ id: o.id, level: 0 })) });
+    return 'error' in given ? given : { ok: true };
+  }
   const packs = ITEM_PACKS[product];
   if (packs) {
     return sql.begin('read write', async tx => {

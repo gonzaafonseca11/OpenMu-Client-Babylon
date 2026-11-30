@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { boxes, checkOrder, classSwap, classTarget, isCharacterName, ITEM_PACKS, itemCount, MASTER_PACK, planUnequip, PRODUCTS, RESET_PACKS } from './shop';
+import { bagNeeds, boxes, checkOrder, classSwap, classTarget, isCharacterName, ITEM_PACKS, itemCount, MASTER_PACK, planUnequip, PRODUCTS, RESET_PACKS } from './shop';
 
 const CLASSES = [
   { number: 0, isMaster: false }, { number: 2, isMaster: false }, { number: 3, isMaster: true },
@@ -89,6 +89,17 @@ describe('site shop', () => {
     const full = Array.from({ length: 64 }, (_, i) => ({ slot: 12 + i, width: 1, height: 1 }));
     expect(planUnequip(full, [{ slot: 10, width: 1, height: 1 }], 8)).toBeNull();
     expect(planUnequip(bag, [], 8)).toEqual([]);
+  });
+
+  it('sells the gold Fenrir as a premium collaboration, and it needs a free 2x2 in the bag', () => {
+    expect(PRODUCTS.fenrirGold).toMatchObject({ ars: 1_000_000, usdt: 630 });
+    expect(bagNeeds('fenrirGold')).toEqual([{ slot: 0, width: 2, height: 2 }]);
+    expect(bagNeeds('jewels30')).toHaveLength(5);
+    expect(bagNeeds('resets')).toEqual([]);
+    // A bag with only single free squares scattered has no room for it.
+    const checkered = Array.from({ length: 32 }, (_, i) => ({ slot: 12 + i * 2, width: 1, height: 1 }));
+    expect(planUnequip(checkered, bagNeeds('fenrirGold'), 8)).toBeNull();
+    expect(planUnequip([], bagNeeds('fenrirGold'), 8)).toEqual([12]);
   });
 
   it('a box pack needs a free square for every box', () => {

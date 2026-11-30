@@ -134,6 +134,8 @@ h1 { margin: 0 0 4px; font-size: 28px; }
 .shop-card .price { margin: 0; font-weight: 700; }
 .shop-card input, .shop-card select { width: 100%; }
 .shop-card .actions { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; }
+.shop-premium { border-width: 2px; box-shadow: 0 0 18px rgba(255, 196, 64, .35); }
+.shop-counter { margin: 0; font-weight: 700; color: var(--gold); }
 .shop-pay code { word-break: break-all; color: var(--gold); }
 .vip-pay code { word-break: break-all; color: var(--gold); }
 .vip-email { display: grid; gap: 6px; margin-top: 10px; font-size: 14px; color: var(--muted); max-width: 420px; }

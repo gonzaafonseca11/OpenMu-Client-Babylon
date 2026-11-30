@@ -6,7 +6,7 @@
 import { findFreeSlot, type Footprint } from '../../src/modules/inventory/inventoryFit';
 
 export type ProductId = 'resets' | 'resets30' | 'resets60' | 'resets120' | 'masterPoints' | 'masterReset' | 'level' | 'rename' | 'classChange'
-  | 'kundun' | 'kundun5' | 'kundun10' | 'kundun20' | 'jewels30' | 'jewels60' | 'jewels120';
+  | 'kundun' | 'kundun5' | 'kundun10' | 'kundun20' | 'jewels30' | 'jewels60' | 'jewels120' | 'fenrirGold';
 export type Product = { title: string; ars: number; usdt: number };
 
 export const PRODUCTS: Record<ProductId, Product> = {
@@ -26,7 +26,11 @@ export const PRODUCTS: Record<ProductId, Product> = {
   jewels30: { title: 'Combo de joyas x30', ars: 50000, usdt: 30 },
   jewels60: { title: 'Combo de joyas x60', ars: 100000, usdt: 60 },
   jewels120: { title: 'Combo de joyas x120', ars: 200000, usdt: 120 },
+  fenrirGold: { title: 'Fenrir Dorado', ars: 1_000_000, usdt: 630 },
 };
+
+/** The gold Fenrir: the Horn of Fenrir (13, 37), 2x2, with every Gold Fenrir Option (number 4), as the GM panel makes it. */
+export const FENRIR_GOLD = { group: 13, number: 37, option: 4, width: 2, height: 2 };
 
 export type ItemPack = { group: number; number: number; level: number; count: number };
 /** Box of Kundun +5: the Box of Luck (14, 11) at level 12. */
@@ -40,6 +44,9 @@ export const ITEM_PACKS: Partial<Record<ProductId, ItemPack[]>> = {
 };
 /** How many bag squares an item product needs (0: it puts nothing in the bag). */
 export const itemCount = (product: ProductId) => (ITEM_PACKS[product] ?? []).reduce((n, p) => n + p.count, 0);
+/** What the product puts in the bag, as footprints to plan room for (empty: nothing). */
+export const bagNeeds = (product: ProductId) =>
+  product === 'fenrirGold' ? [{ slot: 0, width: FENRIR_GOLD.width, height: FENRIR_GOLD.height }] : boxes(itemCount(product));
 /** `n` boxes as bag footprints (a box is 1x1) to plan where they go. */
 export const boxes = (n: number) => Array.from({ length: n }, () => ({ slot: 0, width: 1, height: 1 }));
 

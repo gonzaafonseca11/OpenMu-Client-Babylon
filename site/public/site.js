@@ -319,7 +319,7 @@ async function usdtCheck() {
 /** The shop: the products as cards for the picked character, and the account's purchases. */
 const CLASS_FAMILIES = ['Dark Wizard', 'Dark Knight', 'Elfa', 'Magic Gladiator', 'Dark Lord', 'Summoner', 'Rage Fighter'];
 const SHOP_ORDER = ['vip', 'resets', 'resets30', 'resets60', 'resets120', 'level', 'masterPoints', 'masterReset', 'rename', 'classChange',
-  'kundun', 'kundun5', 'kundun10', 'kundun20', 'jewels30', 'jewels60', 'jewels120'];
+  'kundun', 'kundun5', 'kundun10', 'kundun20', 'jewels30', 'jewels60', 'jewels120', 'fenrirGold'];
 /** Bag squares each item product needs (server/shop.ts ITEM_PACKS). */
 const ITEM_SLOTS = { kundun: 1, kundun5: 5, kundun10: 10, kundun20: 20, jewels30: 5, jewels60: 10, jewels120: 20 };
 const JEWEL_EACH = { jewels30: 30, jewels60: 60, jewels120: 120 };
@@ -345,7 +345,8 @@ function shopCards() {
   const ch = shop.characters.find(c => c.name === $('#shop-char').value);
   $('#shop-online').hidden = !ch?.online;
   $('#shop-online').textContent = ch?.online ? `${ch.name} está conectado: desconectalo del juego para poder comprarle algo.` : '';
-  $('#shop-grid').replaceChildren(...SHOP_ORDER.map(id => (id === 'vip' ? vipCard() : ch ? shopCard(id, ch) : null)).filter(Boolean));
+  // A product the server does not sell (yet) is left out rather than breaking the page.
+  $('#shop-grid').replaceChildren(...SHOP_ORDER.map(id => (id === 'vip' ? vipCard() : ch && shop.products[id] ? shopCard(id, ch) : null)).filter(Boolean));
   if (!ch) $('#shop-grid').append(el('p', { class: 'hint' }, 'Creá un personaje en el juego para comprarle resets, niveles y más.'));
 }
 
@@ -365,9 +366,14 @@ function vipCard() {
 
 function shopCard(id, ch) {
   const p = shop.products[id];
-  const card = el('div', { class: 'shop-card' }, el('h3', {}, p.title), el('p', { class: 'price' }, `$${fmt(p.ars)} o ${p.usdt} USDT`));
+  const card = el('div', { class: id === 'fenrirGold' ? 'shop-card shop-premium' : 'shop-card' }, el('h3', {}, p.title), el('p', { class: 'price' }, `$${fmt(p.ars)} o ${p.usdt} USDT`));
   let input = null;
   let blocked = '';
+  if (id === 'fenrirGold') {
+    card.append(el('p', {}, 'Colaboración premium al servidor. ¡Gracias por bancar el juego! 💛'),
+      el('p', { class: 'shop-counter' }, `Fenrir Dorados en el server: ${fmt(shop.goldFenrirs ?? 0)}`),
+      el('p', { class: 'hint' }, 'Necesita un lugar libre de 2x2 en el inventario antes de pagar.'));
+  }
   if (id === 'level') {
     if (ch.level >= 400) blocked = 'Ya está en el nivel máximo.';
     else input = el('input', { type: 'number', min: String(ch.level + 1), max: '400', placeholder: 'Nivel (hasta 400)' });

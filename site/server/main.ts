@@ -16,7 +16,7 @@ import { isTown, moveCharacter } from './move';
 import { fetchTransfers, formatUsdt, isTronAddress, matchOrders, pickAmount } from './usdt';
 import { openUsdtOrders } from './usdtOrders';
 import { checkOrder, isProduct, MASTER_PACK, PRODUCTS, type ProductId } from './shop';
-import { applyOrder, nameTaken, shopCharacter, shopRoom } from './shopApply';
+import { applyOrder, goldFenrirCount, nameTaken, shopCharacter, shopRoom } from './shopApply';
 import { openShopOrders } from './shopOrders';
 import { socialLinks } from './social';
 import { browseItems, giveItem, giveSet, itemOptions, learnAllSkills, maxMasterTree, onlinePlayers, parseBrowse, readStats, setExcellents, writeStats } from './gm';
@@ -481,7 +481,7 @@ async function shopView(req: Request): Promise<Response> {
       masterBought: found ? shopOrders.paidCount(found.id, 'masterPoints') * MASTER_PACK : 0 };
   }));
   const orders = shopOrders.mine(account.id).map(o => ({ id: o.id, product: o.product, param: o.param, character: o.character, paidAt: o.paidAt, appliedAt: o.appliedAt, note: o.note }));
-  return json({ on: SHOP.on, mp: Boolean(MP.token && SITE_URL), usdt: Boolean(USDT.address), products: PRODUCTS, characters: extra, orders });
+  return json({ on: SHOP.on, mp: Boolean(MP.token && SITE_URL), usdt: Boolean(USDT.address), products: PRODUCTS, characters: extra, orders, goldFenrirs: await goldFenrirCount(sql) });
 }
 
 /** "Comprar": checks the order for the character, then hands back where to pay it. */
