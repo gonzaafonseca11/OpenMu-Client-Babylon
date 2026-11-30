@@ -40,6 +40,7 @@ import { MuSpriteFrame } from '@/controllers/interface/components/mu_sprite';
 import { MuButton } from '@/controllers/interface/components/mu_button';
 import { MuItemWindow, MuTableFrame } from '@/controllers/interface/components/mu_window';
 import { playUiSound } from '@/controllers/sound/sfx';
+import { isConsumable } from './consumable';
 import { INVENTORY_QUEST, quests } from '@/modules/quests';
 import {
   BUTTON_FRAMES,
@@ -163,14 +164,6 @@ function targetSquareAt(
   return { column: Math.floor(x / SQUARE), row: Math.floor(y / SQUARE) };
 }
 
-const POTION_GROUP = 14;
-
-function isConsumable(item: Item): boolean {
-  if (item.group !== POTION_GROUP) return false;
-
-  const n = item.num;
-  return (n >= 0 && n <= 10) || (n >= 35 && n <= 40);
-}
 
 const EquipmentSlot = observer(
   ({

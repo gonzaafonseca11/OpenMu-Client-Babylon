@@ -22,7 +22,7 @@ One folder per in-game window. A window draws; its state and actions belong to i
 
 | Folder | id (order) | Shows | Reads |
 |---|---|---|---|
-| `inventory` | inventory (80) | the hero's bag and equipment, repair mode | hero, inventory, npc_shop, items, economy, events |
+| `inventory` | inventory (80) | the hero's bag and equipment, repair mode; a right click uses what `consumable.ts` names (potions, scrolls, the Santa Village invitation) | hero, inventory, npc_shop, items, economy, events |
 | `npc_shop` | npc_shop (90) | the merchant's stock; buy, sell, repair | Merchant, items, inventory |
 | `vault` | vault (100) | the warehouse, zen buttons, pin lock | hero, economy, inventory |
 | `chaos_machine` | chaos_machine (110) | the mix tray of the goblin, the Chaos Card Master and the seed NPCs, its Mix.bmd recipe text, the goblin's and the seed NPCs' menus, the socket list | economy, chaos_mix, inventory, hero |
