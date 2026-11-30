@@ -15,7 +15,7 @@ export const PRODUCTS: Record<ProductId, Product> = {
   resets60: { title: '60 resets', ars: 30000, usdt: 18 },
   resets120: { title: '120 resets', ars: 60000, usdt: 36 },
   masterPoints: { title: '200 puntos de maestría (máximo)', ars: 80000, usdt: 50 },
-  masterReset: { title: 'Resetear los puntos de maestría', ars: 10000, usdt: 6 },
+  masterReset: { title: 'Resetear los puntos de maestría (para distribuirlos de nuevo)', ars: 10000, usdt: 6 },
   level: { title: 'Subir al nivel que quieras', ars: 5000, usdt: 3 },
   rename: { title: 'Cambiar el nombre del personaje', ars: 10000, usdt: 6 },
   classChange: { title: 'Cambiar la clase del personaje', ars: 15000, usdt: 9 },
