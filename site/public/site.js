@@ -245,6 +245,7 @@ function applySession() {
   $('#account-tab').textContent = me ? 'Mi cuenta' : 'Iniciar sesión';
   $('#vip-btn').hidden = !me || (!me.vipPay && !me.vipUsdt && !me.vip);
   $('#gm-tab').hidden = !me?.moderator;
+  $('#shop-tab').hidden = !me?.shop;
 }
 
 /** The VIP box on Mi cuenta: what the player has and the one button that changes it. */
@@ -313,6 +314,104 @@ async function usdtCheck() {
   if (!ok) { $('#vip-usdt-ok').textContent = ''; $('#vip-pay-error').textContent = body.error || 'No se pudo.'; return; }
   if (body.paid) { showAccount(); return; }
   $('#vip-usdt-ok').textContent = 'Todavía no llegó. Puede tardar unos minutos; cuando llegue se activa solo, aunque cierres la página.';
+}
+
+/** The shop: the products as cards for the picked character, and the account's purchases. */
+const CLASS_FAMILIES = ['Dark Wizard', 'Dark Knight', 'Elfa', 'Magic Gladiator', 'Dark Lord', 'Summoner', 'Rage Fighter'];
+const SHOP_ORDER = ['resets', 'level', 'masterPoints', 'masterReset', 'rename', 'classChange', 'kundun'];
+let shop = null;
+let shopPending = null;
+let shopUrl = '';
+
+async function showShop() {
+  const { ok, body } = await api('/api/shop');
+  if (!ok) { $('#shop-grid').replaceChildren(el('p', { class: 'hint' }, body.error || 'No se pudo cargar la tienda.')); return; }
+  shop = body;
+  const picked = $('#shop-char').value;
+  $('#shop-char').replaceChildren(...shop.characters.map(c => el('option', { value: c.name }, `${c.name} (${c.class}, nivel ${c.level})`)));
+  if (picked) $('#shop-char').value = picked;
+  shopCards();
+  $('#shop-orders').replaceChildren(...(shop.orders.length ? shop.orders.map(o => el('p', {},
+    `${shop.products[o.product]?.title ?? o.product}${o.param ? ` (${o.product === 'classChange' ? CLASS_FAMILIES[o.param] : o.param})` : ''} para ${o.character}: `,
+    el('b', {}, o.appliedAt ? 'entregado' : `pagado, falta entregar${o.note ? ` (${o.note})` : ''}`))) : [el('p', { class: 'hint' }, 'Todavía no compraste nada.')]));
+  shopReturn();
+}
+
+function shopCards() {
+  const ch = shop.characters.find(c => c.name === $('#shop-char').value);
+  if (!ch) { $('#shop-grid').replaceChildren(el('p', { class: 'hint' }, 'Creá un personaje en el juego para usar la tienda.')); return; }
+  $('#shop-grid').replaceChildren(...SHOP_ORDER.map(id => {
+    const p = shop.products[id];
+    const card = el('div', { class: 'shop-card' }, el('h3', {}, p.title), el('p', { class: 'price' }, `$${fmt(p.ars)} o ${p.usdt} USDT`));
+    let input = null;
+    if (id === 'level') input = el('input', { type: 'number', min: String(ch.level + 1), max: '400', placeholder: `Nivel (${ch.level + 1} a 400)` });
+    if (id === 'rename') input = el('input', { type: 'text', maxlength: '10', placeholder: 'Nombre nuevo (3 a 10 letras o números)' });
+    if (id === 'classChange') input = el('select', {}, ...CLASS_FAMILIES.map((n, i) => el('option', { value: String(i) }, n)).filter((_, i) => i !== ch.family));
+    if (id === 'masterPoints') card.append(el('p', { class: 'hint' }, ch.isMaster ? `Comprados: ${ch.masterBought} de 200.` : 'Solo para 3ra clase.'));
+    if (id === 'masterReset' && !ch.isMaster) card.append(el('p', { class: 'hint' }, 'Solo para 3ra clase.'));
+    if (id === 'classChange') card.append(el('p', { class: 'hint' }, 'Mantiene nivel, resets e items; los stats vuelven a la base y los puntos quedan libres.'));
+    if (input) card.append(input);
+    const buttons = el('div', { class: 'actions' });
+    const button = (method, label) => {
+      const b = el('button', { class: 'btn btn-play', type: 'button' }, label);
+      b.addEventListener('click', () => shopBuy(id, method, input?.value ?? ''));
+      buttons.append(b);
+    };
+    if (shop.mp) button('mp', 'Mercado Pago (Argentina)');
+    if (shop.usdt) button('usdt', 'USDT (Internacional)');
+    card.append(buttons);
+    return card;
+  }));
+}
+
+async function shopBuy(product, method, value) {
+  const character = $('#shop-char').value;
+  const extra = product === 'level' ? { level: Number(value) } : product === 'rename' ? { name: value.trim() } : product === 'classChange' ? { family: Number(value) } : {};
+  $('#shop-pay').hidden = false;
+  $('#shop-pay-mp').hidden = true;
+  $('#shop-pay-usdt').hidden = true;
+  $('#shop-pay-ok').textContent = '';
+  $('#shop-error').textContent = '';
+  $('#shop-pay-title').textContent = `${shop.products[product].title} para ${character}`;
+  $('#shop-pay').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  const { ok, body } = await post('/api/shop/order', { product, method, character, ...extra });
+  if (!ok) { $('#shop-error').textContent = body.error || 'No se pudo.'; return; }
+  shopPending = body.id;
+  if (method === 'mp') {
+    $('#shop-pay-ars').textContent = `$${fmt(shop.products[product].ars)}`;
+    shopUrl = body.url;
+    $('#shop-pay-mp').hidden = false;
+    return;
+  }
+  $('#shop-usdt-amount').textContent = body.amount;
+  $('#shop-usdt-address').textContent = body.address;
+  $('#shop-usdt-until').textContent = new Date(body.until).toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' });
+  $('#shop-pay-usdt').hidden = false;
+}
+
+async function shopCheck(id, paymentId) {
+  $('#shop-error').textContent = '';
+  $('#shop-pay-ok').textContent = 'Buscando tu pago...';
+  const { ok, body } = await post('/api/shop/check', { id, paymentId });
+  if (!ok) { $('#shop-pay-ok').textContent = ''; $('#shop-error').textContent = body.error || 'No se pudo.'; return; }
+  $('#shop-pay-ok').textContent = body.applied ? '¡Listo! Ya llegó a tu personaje.'
+    : body.paid ? `Pago recibido. ${body.note || 'Se entrega en un momento.'}`
+    : 'Todavía no llegó. Puede tardar unos minutos; cuando llegue se entrega solo, aunque cierres la página.';
+  if (body.paid) showShop();
+}
+
+/** Back from Mercado Pago: its query names the payment and the order (`shop-<id>`). */
+function shopReturn() {
+  const q = new URLSearchParams(location.search || location.hash.split('?')[1] || '');
+  const ref = /^shop-(\d+)$/.exec(q.get('external_reference') || '');
+  const paymentId = q.get('payment_id') || q.get('collection_id');
+  if (!ref || !paymentId) return;
+  window.history.replaceState(null, '', location.pathname + '#tienda');
+  $('#shop-pay').hidden = false;
+  $('#shop-pay-mp').hidden = true;
+  $('#shop-pay-usdt').hidden = true;
+  $('#shop-pay-title').textContent = 'Tu pago con Mercado Pago';
+  shopCheck(Number(ref[1]), paymentId);
 }
 
 async function showAccount() {
@@ -552,6 +651,7 @@ function showTab() {
   for (const table of document.querySelectorAll(`#${panel} table.ranking`)) loadRanking(table);
   if (panel === 'cuenta') showAccount();
   if (panel === 'comunidad') showCommunity();
+  if (panel === 'tienda') loadMe().then(() => me ? showShop() : location.replace('#cuenta'));
   if (panel === 'inicio') { loadNews(); loadOnline(); }
   if (panel === 'gm' && me?.moderator) { loadNews(); loadAllReports(); loadWinners(); loadVip(); loadBans(); }
   if (panel === 'restablecer') showReset();
@@ -688,6 +788,10 @@ document.addEventListener('DOMContentLoaded', () => {
   $('#vip-subscribe').addEventListener('click', () => vipPay('/api/vip/subscribe'));
   $('#vip-cancel').addEventListener('click', () => vipPay('/api/vip/cancel'));
   $('#vip-mp').addEventListener('click', mpOpen);
+  $('#shop-char').addEventListener('change', shopCards);
+  $('#shop-pay-go').addEventListener('click', () => { if (shopUrl) location.href = shopUrl; });
+  $('#shop-usdt-check').addEventListener('click', () => shopPending && shopCheck(shopPending));
+  $('#shop-usdt-copy').addEventListener('click', () => navigator.clipboard?.writeText($('#shop-usdt-address').textContent));
   $('#vip-usdt').addEventListener('click', usdtOrder);
   $('#vip-usdt-check').addEventListener('click', usdtCheck);
   $('#vip-usdt-copy').addEventListener('click', () => navigator.clipboard?.writeText($('#vip-usdt-address').textContent));

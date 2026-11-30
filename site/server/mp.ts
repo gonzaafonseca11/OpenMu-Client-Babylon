@@ -62,6 +62,28 @@ export const paymentApproved = (p: AuthorizedPayment) => p.status === 'processed
 export const paymentPending = (p: AuthorizedPayment) =>
   p.status === 'scheduled' || (p.status === 'processed' && ['pending', 'in_process', 'authorized'].includes(p.payment?.status ?? ''));
 
+export type Payment = { id: number | string; status: string; external_reference?: string; transaction_amount?: number };
+
+/** A one-time payment (Checkout Pro) for a shop order; the player pays at `init_point` and comes back to the shop. */
+export function createPreference(cfg: MpConfig, orderId: number, title: string, price: number) {
+  return mp<{ id: string; init_point: string }>(cfg, 'POST', '/checkout/preferences', {
+    items: [{ title, quantity: 1, unit_price: price, currency_id: 'ARS' }],
+    external_reference: `shop-${orderId}`,
+    notification_url: `${cfg.siteUrl}/api/mp/webhook`,
+    back_urls: { success: `${cfg.siteUrl}/#tienda`, pending: `${cfg.siteUrl}/#tienda`, failure: `${cfg.siteUrl}/#tienda` },
+    auto_return: 'approved',
+  });
+}
+
+export const getPayment = (cfg: MpConfig, id: string) => mp<Payment>(cfg, 'GET', `/v1/payments/${encodeURIComponent(id)}`);
+
+/** The shop order a reference names (`shop-<id>`), else null. */
+export const shopOrderOf = (ref: string | undefined) => (/^shop-(\d+)$/.exec(ref ?? '') ? Number(ref!.slice(5)) : null);
+
+/** The shop order an approved payment of at least `price` pays, else null. */
+export const shopPaymentFor = (p: Payment, price: number) =>
+  p.status === 'approved' && Number(p.transaction_amount) >= price ? shopOrderOf(p.external_reference) : null;
+
 /**
  * Mercado Pago's webhook signature: `x-signature: ts=...,v1=...` is the HMAC-SHA256, with the webhook
  * secret, of `id:<data.id>;request-id:<x-request-id>;ts:<ts>;` (a part with no value is left out).

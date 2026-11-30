@@ -127,6 +127,14 @@ h1 { margin: 0 0 4px; font-size: 28px; }
 .vip-box .actions { justify-content: flex-start; margin: 8px 0 0; }
 .vip-status { margin: 0; color: var(--gold); font-weight: 700; }
 .vip-pay { margin-top: 12px; font-size: 14px; }
+.shop-char { display: grid; gap: 6px; max-width: 320px; margin: 12px 0; color: var(--muted); font-size: 14px; }
+.shop-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; margin: 12px 0; }
+.shop-card { padding: 12px 14px; border: 1px solid var(--gold); border-radius: 10px; display: grid; gap: 8px; align-content: start; }
+.shop-card h3 { margin: 0; color: var(--gold); font-size: 16px; }
+.shop-card .price { margin: 0; font-weight: 700; }
+.shop-card input, .shop-card select { width: 100%; }
+.shop-card .actions { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; }
+.shop-pay code { word-break: break-all; color: var(--gold); }
 .vip-pay code { word-break: break-all; color: var(--gold); }
 .vip-email { display: grid; gap: 6px; margin-top: 10px; font-size: 14px; color: var(--muted); max-width: 420px; }
 .info-table th, .info-table td { padding: 10px 14px; text-align: left; border-bottom: 1px solid var(--line); vertical-align: top; }

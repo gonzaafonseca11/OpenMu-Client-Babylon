@@ -1,6 +1,6 @@
 import { createHmac } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
-import { paymentApproved, paymentPending, signatureValid } from './mp';
+import { paymentApproved, paymentPending, shopOrderOf, shopPaymentFor, signatureValid } from './mp';
 
 describe('Mercado Pago', () => {
   it('accepts only notifications signed with the webhook secret', () => {
@@ -25,5 +25,15 @@ describe('Mercado Pago', () => {
     expect(paymentPending({ id: 1, preapproval_id: 'p', status: 'processed', payment: { status: 'approved' } })).toBe(false);
     expect(paymentPending({ id: 1, preapproval_id: 'p', status: 'processed', payment: { status: 'rejected' } })).toBe(false);
     expect(paymentPending({ id: 1, preapproval_id: 'p', status: 'cancelled' })).toBe(false);
+  });
+
+  it('a shop payment pays its order only when approved, for that order and at least its price', () => {
+    const pay = { id: 9, status: 'approved', external_reference: 'shop-12', transaction_amount: 5000 };
+    expect(shopPaymentFor(pay, 5000)).toBe(12);
+    expect(shopPaymentFor({ ...pay, status: 'pending' }, 5000)).toBeNull();
+    expect(shopPaymentFor({ ...pay, transaction_amount: 4999 }, 5000)).toBeNull();
+    expect(shopPaymentFor({ ...pay, external_reference: 'acc-uuid' }, 5000)).toBeNull();
+    expect(shopOrderOf('shop-12')).toBe(12);
+    expect(shopOrderOf('shop-x')).toBeNull();
   });
 });

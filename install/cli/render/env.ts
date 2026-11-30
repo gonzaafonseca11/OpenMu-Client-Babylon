@@ -115,6 +115,8 @@ export function serviceEnv(c: Config): Partial<Record<Service, Env>> {
       VIP_PRICE: String(c.vipPrice),
       USDT_ADDRESS: c.vipUsdtAddress,
       USDT_PRICE: String(c.vipUsdtPrice),
+      SITE_SHOP: onOff(c.siteShop),
+      SHOP_POINTS_PER_RESET: String(c.shopPointsPerReset),
       SITE_SOCIAL_LINKS: c.siteSocialLinks,
       SITE_URL: c.mode === 'domain' ? `https://${c.domain}` : `http://${c.publicIp}:${PORTS.siteWeb}`,
       TRUSTED_PROXIES: WEB_IP,

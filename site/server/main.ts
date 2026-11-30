@@ -11,10 +11,13 @@ import { chatBanned, chatMessage, chatTooFast, clean, isBanned, isModerator, new
 import { normalEmail, openMuHash, openRecovery, passwordProblem, recoveryMail, recoveryTargets, sendMail } from './recovery';
 import { isEmail } from '../../src/modules/servers/registerRules';
 import { vipAddPaidMonth, vipEndingSoon, vipGrant, vipList, vipMarkReminded, vipOf, vipRecord, vipReminderMail, vipSetSubscription } from './vip';
-import { cancelSubscription, createSubscription, getAuthorizedPayment, getSubscription, paymentApproved, paymentPending, signatureValid, type MpConfig } from './mp';
+import { cancelSubscription, createPreference, createSubscription, getAuthorizedPayment, getPayment, getSubscription, paymentApproved, paymentPending, shopOrderOf, shopPaymentFor, signatureValid, type MpConfig } from './mp';
 import { isTown, moveCharacter } from './move';
 import { fetchTransfers, formatUsdt, isTronAddress, matchOrders, pickAmount } from './usdt';
 import { openUsdtOrders } from './usdtOrders';
+import { checkOrder, isProduct, MASTER_PACK, PRODUCTS, type ProductId } from './shop';
+import { applyOrder, nameTaken, shopCharacter } from './shopApply';
+import { openShopOrders } from './shopOrders';
 import { socialLinks } from './social';
 import { browseItems, giveItem, giveSet, itemOptions, learnAllSkills, maxMasterTree, onlinePlayers, parseBrowse, readStats, setExcellents, writeStats } from './gm';
 import { accountOfBanned, bannedCharacters, unbanBlocker, unbanCharacter } from './bans';
@@ -52,6 +55,8 @@ const MP: MpConfig = {
 /** VIP paid in USDT on TRON (usdt.ts); off while the address is empty. Price in USDT a month. */
 const USDT = { address: process.env.USDT_ADDRESS || '', price: Number(process.env.USDT_PRICE || 5) };
 if (USDT.address && !isTronAddress(USDT.address)) throw new Error(`USDT_ADDRESS is not a TRON address: ${USDT.address}`);
+/** The shop (shop.ts); off unless SITE_SHOP=on. A bought reset brings the points a reset gives. */
+const SHOP = { on: process.env.SITE_SHOP === 'on', pointsPerReset: Number(process.env.SHOP_POINTS_PER_RESET || 500) };
 /** An order is shown to pay for an hour; a late payment still counts for a day. */
 const USDT_ORDER_SHOW_MS = 60 * 60_000;
 const USDT_ORDER_KEEP_MS = 24 * 60 * 60_000;
@@ -66,6 +71,7 @@ const RANKING_TTL_MS = 60 * 1000;
 const sql = postgres(DATABASE_URL, { max: 4, idle_timeout: 60 });
 const community = openCommunity(SITE_DB_PATH);
 const usdtOrders = openUsdtOrders(community.database);
+const shopOrders = openShopOrders(community.database);
 const monthly = openMonthly(community.database, {
   resetsNow: () => resetsNow(sql),
   pk: (since, until) => pkRanking(sql, since, until),
@@ -423,12 +429,122 @@ async function usdtSettle(): Promise<void> {
   if (!open.length) return;
   usdtAskedAt = now;
   const transfers = await fetchTransfers(USDT.address, Math.min(...open.map(o => o.createdAt)));
+  let shopPaid = false;
   for (const { orderId, txid } of matchOrders(open, transfers, USDT.address, usdtOrders.usedTxids())) {
     const order = open.find(o => o.id === orderId)!;
+    if (order.shopOrder !== null) {
+      shopPaid = shopOrders.markPaid(order.shopOrder, `usdt-${txid}`, now) || shopPaid;
+      usdtOrders.markPaid(orderId, txid, now);
+      process.stdout.write(`shop usdt paid order ${order.shopOrder} ${formatUsdt(order.micro)} ${txid}\n`);
+      continue;
+    }
     const until = await vipAddPaidMonth(sql, order.accountId, `usdt-${txid}`);
     usdtOrders.markPaid(orderId, txid, now);
     process.stdout.write(`vip usdt paid ${order.accountId} ${formatUsdt(order.micro)} ${txid} until ${until?.toISOString() ?? 'repeat'}\n`);
   }
+  if (shopPaid) await shopDeliver();
+}
+
+/** Puts every paid shop order on its character; one still in the game waits (OpenMU would overwrite it). */
+let shopDelivering = false;
+async function shopDeliver(): Promise<void> {
+  const waiting = shopOrders.waiting();
+  if (!waiting.length || shopDelivering || !OPENMU_API_URL) return;
+  shopDelivering = true;
+  try {
+    const online = await onlinePlayers(OPENMU_API_URL);
+    if (!online) return;
+    const inGame = new Set(online.map(n => n.toLowerCase()));
+    for (const o of waiting) {
+      const [ch] = await sql`SELECT "Name" AS name FROM data."Character" WHERE "Id" = ${o.characterId}`;
+      if (ch && inGame.has(String(ch.name).toLowerCase())) { shopOrders.note(o.id, 'Desconectá el personaje para recibirlo.'); continue; }
+      const done = await applyOrder(sql, o.characterId, o.product as ProductId, o.param, SHOP.pointsPerReset);
+      if ('error' in done) { shopOrders.note(o.id, done.error); continue; }
+      shopOrders.markApplied(o.id, Date.now());
+      process.stdout.write(`shop applied order ${o.id} ${o.product} ${o.param} to ${o.character}\n`);
+    }
+  } finally {
+    shopDelivering = false;
+  }
+}
+setInterval(() => shopDeliver().catch(err => console.error('site shop delivery failed:', err)), 60_000).unref();
+
+/** The shop page: what is for sale, the account's characters and its purchases. */
+async function shopView(req: Request): Promise<Response> {
+  const account = await sessionAccount(req);
+  if (!account) return notLoggedIn();
+  const characters = await accountCharacters(sql, account.id);
+  const extra = await Promise.all(characters.map(async c => {
+    const found = await shopCharacter(sql, account.id, c.name);
+    return { name: c.name, class: c.class, level: c.level, isMaster: found?.state.isMaster ?? false, family: found?.state.family ?? 0,
+      masterBought: found ? shopOrders.paidCount(found.id, 'masterPoints') * MASTER_PACK : 0 };
+  }));
+  const orders = shopOrders.mine(account.id).map(o => ({ id: o.id, product: o.product, param: o.param, character: o.character, paidAt: o.paidAt, appliedAt: o.appliedAt, note: o.note }));
+  return json({ on: SHOP.on, mp: Boolean(MP.token && SITE_URL), usdt: Boolean(USDT.address), products: PRODUCTS, characters: extra, orders });
+}
+
+/** "Comprar": checks the order for the character, then hands back where to pay it. */
+async function shopOrder(req: Request): Promise<Response> {
+  const account = await sessionAccount(req);
+  if (!account) return notLoggedIn();
+  if (!SHOP.on) return json({ error: 'La tienda no está abierta.' }, 503);
+  const body = await readJson(req);
+  const product = body?.product;
+  const method = body?.method === 'usdt' ? 'usdt' : 'mp';
+  if (!isProduct(product)) return json({ error: 'Elegí qué comprar.' }, 400);
+  if (method === 'mp' && !(MP.token && SITE_URL)) return json({ error: 'El pago con Mercado Pago no está activado.' }, 503);
+  if (method === 'usdt' && !USDT.address) return json({ error: 'El pago con USDT no está activado.' }, 503);
+  const ch = await shopCharacter(sql, account.id, String(body?.character ?? ''));
+  if (!ch) return json({ error: 'Elegí uno de tus personajes.' }, 400);
+  ch.state.masterBought = shopOrders.paidCount(ch.id, 'masterPoints') * MASTER_PACK;
+  const checked = checkOrder(product, { level: body?.level, name: body?.name, family: body?.family }, ch.state);
+  if ('error' in checked) return json(checked, 400);
+  if (product === 'rename' && await nameTaken(sql, checked.param)) return json({ error: `El nombre "${checked.param}" ya lo usa otro personaje.` }, 400);
+  const p = PRODUCTS[product];
+  const now = Date.now();
+  const id = shopOrders.create({ accountId: account.id, characterId: ch.id, character: ch.name, product, param: checked.param, method, price: method === 'mp' ? p.ars : p.usdt }, now);
+  if (method === 'usdt') {
+    const micro = pickAmount(p.usdt, new Set(usdtOrders.open(now - USDT_ORDER_KEEP_MS).map(o => o.micro)));
+    if (micro === null) return json({ error: 'Hay muchos pagos en curso. Probá de nuevo en un rato.' }, 503);
+    usdtOrders.create(account.id, micro, now, id);
+    process.stdout.write(`shop order ${id} ${account.login} ${product} ${checked.param} usdt ${formatUsdt(micro)}\n`);
+    return json({ id, address: USDT.address, amount: formatUsdt(micro), until: now + USDT_ORDER_SHOW_MS });
+  }
+  try {
+    const pref = await createPreference(MP, id, `${p.title} - ${ch.name}`, p.ars);
+    process.stdout.write(`shop order ${id} ${account.login} ${product} ${checked.param} mp\n`);
+    return json({ id, url: pref.init_point });
+  } catch (err) {
+    process.stderr.write(`shop order ${id} mp failed: ${err}\n`);
+    return json({ error: 'Mercado Pago no respondió. Probá de nuevo en un rato.' }, 502);
+  }
+}
+
+/** "Ya pagué": looks for the payment now and says where the order is. */
+async function shopCheck(req: Request): Promise<Response> {
+  const account = await sessionAccount(req);
+  if (!account) return notLoggedIn();
+  const body = await readJson(req);
+  const order = shopOrders.get(Number(body?.id));
+  if (!order || order.accountId !== account.id) return json({ error: 'No encontramos ese pedido.' }, 404);
+  try {
+    if (!order.paidAt && order.method === 'usdt') await usdtSettle();
+    if (!order.paidAt && order.method === 'mp' && body?.paymentId) await shopMpPayment(String(body.paymentId));
+    await shopDeliver();
+  } catch (err) {
+    process.stderr.write(`shop check ${order.id} failed: ${err}\n`);
+  }
+  const now = shopOrders.get(order.id)!;
+  return json({ paid: Boolean(now.paidAt), applied: Boolean(now.appliedAt), note: now.note });
+}
+
+/** A Mercado Pago one-time payment: when approved for a shop order at its price, the order is paid. */
+async function shopMpPayment(paymentId: string): Promise<void> {
+  const pay = await getPayment(MP, paymentId);
+  const id = shopOrderOf(pay.external_reference);
+  const order = id === null ? null : shopOrders.get(id);
+  if (!order || order.method !== 'mp' || shopPaymentFor(pay, order.price) !== order.id) return;
+  if (shopOrders.markPaid(order.id, `mp-${pay.id}`, Date.now())) process.stdout.write(`shop mp paid order ${order.id} payment ${pay.id}\n`);
 }
 setInterval(() => usdtSettle().catch(err => console.error('site usdt check failed:', err)), 2 * 60_000).unref();
 
@@ -467,6 +583,19 @@ async function mpWebhook(req: Request, url: URL): Promise<Response> {
   const data = body?.data as { id?: unknown } | undefined;
   const dataId = url.searchParams.get('data.id') ?? (data?.id === undefined ? '' : String(data.id));
   const type = String(body?.type ?? url.searchParams.get('type') ?? '');
+  // A shop payment: Mercado Pago itself is asked whether it is real, so the notice needs no signature.
+  const topic = type || url.searchParams.get('topic') || '';
+  if (topic === 'payment') {
+    const paymentId = dataId || url.searchParams.get('id') || '';
+    try {
+      if (paymentId) await shopMpPayment(paymentId);
+      await shopDeliver();
+    } catch (err) {
+      process.stderr.write(`mp webhook payment ${paymentId} failed: ${err}\n`);
+      return json({ error: 'reintentar' }, 500);
+    }
+    return json({ ok: true });
+  }
   const signed = signatureValid(MP.webhookSecret, req.headers.get('x-signature'), req.headers.get('x-request-id'), dataId);
   process.stdout.write(`mp webhook in: type=${type} id=${dataId} signed=${signed} query=${url.search}\n`);
   if (!signed) return json({ error: 'firma inválida' }, 401);
@@ -598,14 +727,15 @@ Sitemap: ${SITE_URL}/sitemap.xml
       if (req.method === 'GET' && path === '/api/me') {
         const account = await sessionAccount(req);
         if (!account) return json({ error: 'No iniciaste sesión.' }, 401);
-        return json({ login: account.login, email: await accountEmail(sql, account.id), vip: await vipOf(sql, account.id), vipRenews: (await vipRecord(sql, account.id)).autoRenew, vipPrice: MP.price, vipPay: Boolean(MP.token), vipUsdt: USDT.address ? USDT.price : 0, moderator: account.moderator, chatBanned: account.chatBanned, characters: await accountCharacters(sql, account.id) });
+        return json({ login: account.login, email: await accountEmail(sql, account.id), vip: await vipOf(sql, account.id), vipRenews: (await vipRecord(sql, account.id)).autoRenew, vipPrice: MP.price, vipPay: Boolean(MP.token), vipUsdt: USDT.address ? USDT.price : 0, shop: SHOP.on, moderator: account.moderator, chatBanned: account.chatBanned, characters: await accountCharacters(sql, account.id) });
       }
       if (req.method === 'GET' && path === '/api/reset') {
         const id = recovery.peek(url.searchParams.get('token') ?? '');
         const account = id ? await accountHash(sql, id) : null;
         return account ? json({ login: account.login }) : json({ error: 'El link venció o ya se usó. Pedí uno nuevo.' }, 400);
       }
-      if (req.method === 'GET' && path === '/api/online') return json({ online: await onlineCount() });
+      if (req.method === 'GET' && path === '/api/shop') return await shopView(req);
+      if (req.method === 'GET' && path === '/api/online')return json({ online: await onlineCount() });
       if (req.method === 'GET' && path === '/api/news')return json(community.news());
       if (req.method === 'GET' || req.headers.get('content-type')?.startsWith('application/json')) {
         const gm = await gmRequest(path, req, url);
@@ -632,6 +762,8 @@ Sitemap: ${SITE_URL}/sitemap.xml
         if (path === '/api/vip/cancel') return await vipCancel(req);
         if (path === '/api/vip/usdt/order') return await usdtOrder(req);
         if (path === '/api/vip/usdt/check') return await usdtCheck(req);
+        if (path === '/api/shop/order') return await shopOrder(req);
+        if (path === '/api/shop/check') return await shopCheck(req);
         if (path === '/api/account/email' || path === '/api/account/password') {
           if (logins.hammering(bucketFor(clientIp(req, server)))) return json({ error: 'Demasiados intentos. Esperá unos minutos.' }, 429);
           return await (path === '/api/account/email' ? setEmail(req) : setPassword(req));

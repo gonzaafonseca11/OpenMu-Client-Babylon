@@ -9,9 +9,11 @@ const TABLES = ['data."Character"', 'data."StatAttribute"', 'config."AttributeDe
   // The GM panel's item maker reads the item definitions and the bag it fills.
   'config."ItemDefinition"', 'config."ItemDefinitionCharacterClass"', 'config."ItemDefinitionItemOptionDefinition"', 'config."IncreasableItemOption"', 'config."ItemOptionType"',
   'config."ItemOptionOfLevel"', 'config."PowerUpDefinition"', 'data."Item"', 'data."ItemOptionLink"',
-  'config."Skill"', 'config."SkillCharacterClass"', 'config."MasterSkillDefinition"', 'data."SkillEntry"', 'config."ItemOfItemSet"', 'config."ItemSetGroup"', 'data."ItemItemOfItemSet"'];
-/** The only rows the site may add: a GM's item, its options, its ancient set and skills (site/server/gm.ts). It deletes only a lifted ban's reason. */
-const INSERT_TABLES = ['data."Item"', 'data."ItemOptionLink"', 'data."SkillEntry"', 'data."ItemItemOfItemSet"'];
+  'config."Skill"', 'config."SkillCharacterClass"', 'config."MasterSkillDefinition"', 'data."SkillEntry"', 'config."ItemOfItemSet"', 'config."ItemSetGroup"', 'data."ItemItemOfItemSet"',
+  // The shop's class change and level purchase read each class's base stats and points per level.
+  'config."StatAttributeDefinition"'];
+/** The only rows the site may add: a GM's item, its options, its ancient set and skills (site/server/gm.ts), and a stat the shop's new class has. */
+const INSERT_TABLES = ['data."Item"', 'data."ItemOptionLink"', 'data."SkillEntry"', 'data."ItemItemOfItemSet"', 'data."StatAttribute"'];
 
 /** Idempotent: creates the role when missing, sets its password and its grants every time. */
 export function siteRoleSql(c: Config): string {
@@ -35,6 +37,9 @@ export function siteRoleSql(c: Config): string {
     `GRANT UPDATE ("CurrentMapId", "PositionX", "PositionY") ON data."Character" TO ${role};`,
     `GRANT UPDATE ("Value") ON data."StatAttribute" TO ${role};`,
     `GRANT UPDATE ("Level") ON data."SkillEntry" TO ${role};`,
+    // The shop (site/server/shopApply.ts): a new name; a class change or master reset drops skills and a stat the new class lacks.
+    `GRANT UPDATE ("Name") ON data."Character" TO ${role};`,
+    `GRANT DELETE ON data."SkillEntry", data."StatAttribute" TO ${role};`,
     // Account recovery (site/server/recovery.ts): a new password behind a mailed link, and the player's own e-mail.
     `GRANT UPDATE ("PasswordHash", "EMail") ON data."Account" TO ${role};`,
     `GRANT SELECT ("Id", "Money"), UPDATE ("Money") ON data."ItemStorage" TO ${role};`,

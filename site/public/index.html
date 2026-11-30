@@ -29,6 +29,7 @@
       <a href="#info" data-tab="info">Info</a>
       <a href="#rankings" data-tab="rankings">Rankings</a>
       <a href="#comunidad" data-tab="comunidad">Reportes</a>
+      <a href="#tienda" data-tab="tienda" id="shop-tab" hidden>Tienda</a>
       <a href="#cuenta" data-tab="cuenta" id="account-tab">Iniciar sesión</a>
       <a href="#gm" data-tab="gm" id="gm-tab" hidden>Panel GM</a>
     </nav>
@@ -307,6 +308,32 @@
           </form>
         </div>
       </div>
+    </section>
+
+    <section id="tienda" class="panel" hidden>
+      <h2>Tienda</h2>
+      <p class="hint">Elegí el personaje y lo que querés. Pagás con Mercado Pago (Argentina) o USDT (internacional) y llega solo al personaje: tiene que estar desconectado para recibirlo.</p>
+      <label class="shop-char">Personaje
+        <select id="shop-char"></select>
+      </label>
+      <div class="shop-grid" id="shop-grid"></div>
+      <div class="vip-box shop-pay" id="shop-pay" hidden>
+        <p class="vip-status" id="shop-pay-title"></p>
+        <div id="shop-pay-mp" hidden>
+          <p>Te llevamos a Mercado Pago para pagar <b id="shop-pay-ars"></b>. Cuando se apruebe, volvés acá y llega solo.</p>
+          <button class="btn btn-play" type="button" id="shop-pay-go">Ir a pagar</button>
+        </div>
+        <div id="shop-pay-usdt" hidden>
+          <p>Mandá <b>exactamente <span id="shop-usdt-amount"></span> USDT</b> por la red <b>TRON (TRC20)</b> a esta dirección:</p>
+          <p><code id="shop-usdt-address"></code> <button class="btn btn-ghost" type="button" id="shop-usdt-copy">Copiar</button></p>
+          <p class="hint">Los centavos identifican tu pago: si mandás otro monto, no llega solo. Tenés hasta las <span id="shop-usdt-until"></span>.</p>
+          <button class="btn btn-play" type="button" id="shop-usdt-check">Ya pagué</button>
+        </div>
+        <p class="ok" id="shop-pay-ok" role="status"></p>
+        <p class="error" id="shop-error" role="alert"></p>
+      </div>
+      <h3>Tus compras</h3>
+      <div class="news-list" id="shop-orders"></div>
     </section>
 
     <section id="recuperar" class="panel" hidden>

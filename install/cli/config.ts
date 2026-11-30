@@ -44,6 +44,10 @@ export type Config = {
   vipUsdtAddress: string;
   /** The VIP's monthly price in USDT. */
   vipUsdtPrice: number;
+  /** The website's shop (resets, levels, master points, renames, class changes, Kundun boxes); off by default. */
+  siteShop: boolean;
+  /** Free points a bought reset brings: the reset plugin's PointsPerReset. */
+  shopPointsPerReset: number;
   /** The website footer's social links, `Name=https://...` pairs comma separated; empty = none. */
   siteSocialLinks: string;
   band: boolean;
@@ -132,6 +136,8 @@ const KEYS: Record<keyof Config, string> = {
   vipPrice: 'MU_VIP_PRICE',
   vipUsdtAddress: 'MU_VIP_USDT_ADDRESS',
   vipUsdtPrice: 'MU_VIP_USDT_PRICE',
+  siteShop: 'MU_SITE_SHOP',
+  shopPointsPerReset: 'MU_SHOP_POINTS_PER_RESET',
   siteSocialLinks: 'MU_SITE_SOCIAL_LINKS',
   band: 'MU_BAND',
   ping: 'MU_PING',
@@ -195,6 +201,8 @@ export const DEFAULTS: Config = {
   vipPrice: 5000,
   vipUsdtAddress: '',
   vipUsdtPrice: 5,
+  siteShop: false,
+  shopPointsPerReset: 500,
   siteSocialLinks: '',
   band: true,
   ping: true,
