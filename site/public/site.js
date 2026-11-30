@@ -200,15 +200,12 @@ async function loadBans() {
   $('#gm-bans').replaceChildren(...(rows.length ? rows : [el('p', { class: 'hint' }, 'No hay personajes baneados.')]));
 }
 
-/** The NPC log (site/server/npcLog.ts): who found the hidden merchants and what was bought. */
+/** The NPC log (site/server/npcLog.ts): who found the hidden merchants. */
 async function loadNpcLog() {
   const { ok, body } = await api('/api/gm/npc-log');
-  const log = ok ? body : { purchases: [], encounters: [] };
+  const log = ok ? body : { encounters: [] };
   const found = log.encounters.map(e => el('p', {}, el('b', {}, e.character), ` (cuenta ${e.account}) encontró al `, el('b', {}, e.npc), ` · ${when(e.at)}`));
   $('#npc-encounters').replaceChildren(...(found.length ? found : [el('p', { class: 'hint' }, 'Nadie los encontró todavía.')]));
-  const bought = log.purchases.map(p => el('p', {}, el('b', {}, p.character), ` (cuenta ${p.account}) compró `, el('b', {}, `${p.item}${p.level ? ` +${p.level}` : ''}`),
-    ` a ${p.npc} por ${fmt(p.price)} zen · ${when(p.at)}`));
-  $('#npc-purchases').replaceChildren(...(bought.length ? bought : [el('p', { class: 'hint' }, 'Todavía no hay compras.')]));
 }
 
 async function vipSave(e) {
