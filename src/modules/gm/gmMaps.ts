@@ -29,6 +29,7 @@ export const GM_MAPS: readonly GmMap[] = [
   { number: 62, name: 'Santa Village', kind: 'town' },
   { number: 79, name: 'Loren Market', kind: 'town' },
   { number: 90, name: 'MOBA', kind: 'event' },
+  { number: 91, name: 'Acheron', kind: 'field' },
 
   { number: 1, name: 'Dungeon', kind: 'dungeon' },
   { number: 5, name: 'Exile', kind: 'field' },

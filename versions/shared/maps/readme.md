@@ -59,6 +59,7 @@ Some maps have no `spec.ts` (balgasrefuge, gmarea, karutan2, raklionboss) or no 
 | cursedtemple | 45 levels 1-6 (World47) |
 | elbeland, swamp, raklion, raklionboss | 51, 56, 57, 58 |
 | moba (ours, World91) | 90 |
+| acheron (ours, World92, from MuOnline Land's client) | 91 |
 | santatown, vulcanus, duelarena | 62, 63, 64 |
 | doppelganger1/2/3/4 | 65-68 |
 | empireguardian, empireguardian4 | 69-71, 72 |

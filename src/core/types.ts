@@ -156,6 +156,8 @@ export enum ENUM_WORLD {
   WD_81KARUTAN2 = 81,
   // Ours: the MU Bardo MOBA (versions/shared/maps/moba), a map the original never had.
   WD_90MOBA = 90,
+  // Acheron (a later season's map, World92), brought in as MuOnline Land's client ships it (versions/shared/maps/acheron).
+  WD_91ACHERON = 91,
   NUM_WD,
 }
 

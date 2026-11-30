@@ -260,3 +260,10 @@ remaining second is not repeated (the remaining time is not public). Turn it off
   (tiles 227-229 x 25-27, a safe walkable spot). OpenMU's WarpAction lets only a GameMaster character use a warp
   that is not warpable; the client shows the row to game masters only (`server.json` `warps` `gm`).
 - Backup `openmu-antes-silent-20261129T2052.sql.gz`. Live in the DB now; the Move window row comes with the next restart.
+
+## Acheron (our world)
+- 2026-11-30: map 91 "Acheron" (GameMapDefinition `00000300-005b-...`, its own safe-zone map), on game server
+  configuration 4, with TerrainData from MuOnline Land's client (`Terrain91.att`, 65539 bytes, the same attributes as
+  the client's `EncTerrain92.att`). A spawn gate in the town (55-59 x 189-193) and warp 51 "Acheron" (level 1, 0 zen,
+  `IsWarpable` false: game masters only for now). No monsters yet.
+- Backup `openmu-antes-acheron-20261130T0104.sql.gz`. The game server loads the map at the next restart.
