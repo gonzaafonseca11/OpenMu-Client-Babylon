@@ -207,6 +207,16 @@ async function loadBans() {
   $('#gm-bans').replaceChildren(...(rows.length ? rows : [el('p', { class: 'hint' }, 'No hay personajes baneados.')]));
 }
 
+/** The shop log (site/server/main.ts `shopLog`): what was paid in the shop this month and whether it arrived. */
+async function loadShopLog() {
+  const { ok, body } = await api('/api/gm/shop-log');
+  const rows = (ok ? body : []).map(o => el('p', {},
+    el('b', {}, o.character), ` (cuenta ${o.account}) compró `, el('b', {}, o.product), o.param ? ` (${o.param})` : '',
+    ` · ${o.method === 'usdt' ? `${o.price} USDT` : `${fmt(o.price)} Mercado Pago`} · ${when(o.at)} · `,
+    o.delivered ? 'entregado' : `sin entregar${o.note ? `: ${o.note}` : ''}`));
+  $('#shop-log').replaceChildren(...(rows.length ? rows : [el('p', { class: 'hint' }, 'Nadie compró en la tienda este mes.')]));
+}
+
 /** The NPC log (site/server/npcLog.ts): who found the hidden merchants. */
 async function loadNpcLog() {
   const { ok, body } = await api('/api/gm/npc-log');
@@ -745,7 +755,7 @@ function showTab() {
   if (panel === 'comunidad') showCommunity();
   if (panel === 'tienda') loadMe().then(() => me ? showShop() : location.replace('#cuenta'));
   if (panel === 'inicio') { loadNews(); loadOnline(); }
-  if (panel === 'gm' && me?.moderator) { loadNews(); loadAllReports(); loadWinners(); loadVip(); loadBans(); loadNpcLog(); }
+  if (panel === 'gm' && me?.moderator) { loadNews(); loadAllReports(); loadWinners(); loadVip(); loadBans(); loadNpcLog(); loadShopLog(); }
   if (panel === 'restablecer') showReset();
   applySession();
 }

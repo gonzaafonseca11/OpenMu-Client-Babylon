@@ -261,6 +261,7 @@ async function gmRequest(path: string, req: Request, url: URL): Promise<Response
     return json({ answer: vipLookupAnswer(name, await vipLookup(sql, name)) });
   }
   if (req.method === 'GET' && path === '/api/gm/npc-log') return json(await npcLog(sql));
+  if (req.method === 'GET' && path === '/api/gm/shop-log') return json(await shopLog());
   if (req.method === 'POST' && path === '/api/gm/vip') {
     const body = await readJson(req);
     const login = typeof body?.login === 'string' ? body.login.trim() : '';
@@ -475,6 +476,26 @@ async function shopDeliver(): Promise<void> {
   }
 }
 setInterval(() => shopDeliver().catch(err => console.error('site shop delivery failed:', err)), 60_000).unref();
+setInterval(() => shopOrders.prune(Date.now()), 60 * 60_000).unref();
+
+/** The GM panel's shop log: the month's paid orders with the account, what was bought and whether it arrived. */
+async function shopLog() {
+  const orders = shopOrders.recent(Date.now());
+  const ids = [...new Set(orders.map(o => o.accountId))];
+  const accounts = ids.length ? await sql`SELECT "Id" AS id, "LoginName" AS login FROM data."Account" WHERE "Id" = ANY(${ids}::uuid[])` : [];
+  const login = new Map(accounts.map(a => [String(a.id), String(a.login)]));
+  return orders.map(o => ({
+    at: new Date(o.paidAt ?? o.createdAt).toISOString(),
+    character: o.character,
+    account: login.get(o.accountId) ?? '?',
+    product: isProduct(o.product) ? PRODUCTS[o.product].title : o.product,
+    param: o.param,
+    method: o.method,
+    price: o.price,
+    delivered: o.appliedAt !== null,
+    note: o.note,
+  }));
+}
 
 /** The shop page: what is for sale, the account's characters and its purchases. */
 async function shopView(req: Request): Promise<Response> {
