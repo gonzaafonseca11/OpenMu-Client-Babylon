@@ -7,7 +7,6 @@ import type { Sql } from 'postgres';
  */
 
 export type VipState = { until: string; autoRenew: boolean } | null;
-export type VipRow = { login: string; until: string; autoRenew: boolean };
 
 export const VIP_MAX_DAYS = 3650;
 
@@ -17,12 +16,34 @@ export async function vipOf(sql: Sql, accountId: string): Promise<VipState> {
   return row ? { until: (row.until as Date).toISOString(), autoRenew: Boolean(row.auto_renew) } : null;
 }
 
-/** Every running VIP, the soonest to end first. */
-export async function vipList(sql: Sql): Promise<VipRow[]> {
-  const rows = await sql`
-    SELECT a."LoginName" AS login, v.until, v.auto_renew FROM mu_plugins.vip v
-    JOIN data."Account" a ON a."Id" = v.account_id WHERE v.until > now() ORDER BY v.until`;
-  return rows.map(r => ({ login: String(r.login), until: (r.until as Date).toISOString(), autoRenew: Boolean(r.auto_renew) }));
+/** How many accounts have VIP right now. */
+export async function vipCount(sql: Sql): Promise<number> {
+  const [row] = await sql`SELECT COUNT(*)::int AS n FROM mu_plugins.vip WHERE until > now()`;
+  return Number(row?.n ?? 0);
+}
+
+export type VipLookup = { login: string; character: string | null; until: Date | null; autoRenew: boolean };
+
+/** An account by its login, or the account of a character by its name (case-insensitive), with its running VIP. */
+export async function vipLookup(sql: Sql, name: string): Promise<VipLookup | null> {
+  const [row] = await sql`
+    SELECT a."LoginName" AS login, c."Name" AS character, v.until, v.auto_renew
+    FROM data."Account" a
+    LEFT JOIN data."Character" c ON c."AccountId" = a."Id" AND lower(c."Name") = lower(${name})
+    LEFT JOIN mu_plugins.vip v ON v.account_id = a."Id" AND v.until > now()
+    WHERE NOT a."IsBot" AND NOT a."IsTemplate" AND (lower(a."LoginName") = lower(${name}) OR c."Name" IS NOT NULL)
+    ORDER BY (c."Name" IS NOT NULL) DESC LIMIT 1`;
+  if (!row) return null;
+  return { login: String(row.login), character: row.character ? String(row.character) : null, until: (row.until as Date | null) ?? null, autoRenew: Boolean(row.auto_renew) };
+}
+
+/** What the GM panel's VIP search answers for `name`. */
+export function vipLookupAnswer(name: string, found: VipLookup | null): string {
+  if (!found) return `No hay ninguna cuenta ni personaje llamado "${name}".`;
+  const who = found.character ? `${found.character} (cuenta ${found.login})` : `La cuenta ${found.login}`;
+  if (!found.until) return `${who} no tiene VIP.`;
+  const date = found.until.toLocaleDateString('es-AR', { timeZone: 'America/Argentina/Buenos_Aires' });
+  return `${who} tiene VIP hasta el ${date}${found.autoRenew ? ' y se renueva sola' : ''}.`;
 }
 
 /** Days on top of what is left (or from now); 0 ends it now. The account by its login, case-insensitive. */

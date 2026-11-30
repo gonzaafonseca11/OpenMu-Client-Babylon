@@ -174,11 +174,18 @@ async function loadWinners() {
 
 const dateAr = iso => new Date(iso).toLocaleDateString('es-AR');
 
+/** How many have VIP now, and the search that says whether one account or character has it and until when. */
 async function loadVip() {
   const { ok, body } = await api('/api/gm/vip');
-  const rows = (ok ? body : []).map(v => el('article', { class: 'news report-open' },
-    el('h3', {}, v.login), el('time', {}, `VIP hasta el ${dateAr(v.until)}${v.autoRenew ? ' · se renueva solo' : ''}`)));
-  $('#vip-list').replaceChildren(...(rows.length ? rows : [el('p', { class: 'hint' }, 'Todavía no hay cuentas VIP.')]));
+  const n = ok ? body.count : 0;
+  $('#vip-count').textContent = n === 1 ? 'Hay 1 cuenta VIP.' : `Hay ${fmt(n)} cuentas VIP.`;
+}
+
+async function vipFind(e) {
+  e.preventDefault();
+  const name = new FormData(e.target).get('name').trim();
+  const { ok, body } = await api(`/api/gm/vip/find?name=${encodeURIComponent(name)}`);
+  $('#vip-find-answer').textContent = ok ? body.answer : body.error || 'No se pudo buscar.';
 }
 
 async function loadBans() {
@@ -870,6 +877,7 @@ document.addEventListener('DOMContentLoaded', () => {
   $('#gm-results').addEventListener('change', gmPick);
   $('#gm-form').addEventListener('submit', gmGive);
   $('#vip-form').addEventListener('submit', vipSave);
+  $('#vip-find').addEventListener('submit', vipFind);
   $('#vip-subscribe').addEventListener('click', () => vipPay('/api/vip/subscribe'));
   $('#vip-cancel').addEventListener('click', () => vipPay('/api/vip/cancel'));
   $('#vip-mp').addEventListener('click', mpOpen);

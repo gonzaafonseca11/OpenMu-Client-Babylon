@@ -500,7 +500,12 @@
             <p class="error" id="vip-error" role="alert"></p>
             <p class="ok" id="vip-ok" role="status"></p>
           </form>
-          <div class="news-list" id="vip-list"></div>
+          <p class="vip-count" id="vip-count"></p>
+          <form id="vip-find" class="news-form vip-form">
+            <label>Buscar cuenta o personaje <input name="name" maxlength="10" required autocomplete="off"></label>
+            <button class="btn btn-ghost" type="submit">Buscar</button>
+            <p class="hint" id="vip-find-answer" role="status"></p>
+          </form>
           <h2>Registro de NPCs</h2>
           <p class="hint small">Quién encontró al Mercader del Mar (Atlans) y al Caballero Oscuro (Lost Tower): la primera vez que el personaje se acerca a 5 pasos.</p>
           <div class="news-list" id="npc-encounters"></div>

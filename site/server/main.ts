@@ -10,7 +10,7 @@ import { openCommunity } from './community';
 import { chatBanned, chatMessage, chatTooFast, clean, isBanned, isModerator, newsPost, REPORT_STATUSES, REPORTS_PER_HOUR, reportPost } from './rules';
 import { normalEmail, openMuHash, openRecovery, passwordProblem, recoveryMail, recoveryTargets, sendMail } from './recovery';
 import { isEmail } from '../../src/modules/servers/registerRules';
-import { vipAddPaidMonth, vipEndingSoon, vipGrant, vipList, vipMarkReminded, vipOf, vipRecord, vipReminderMail, vipSetSubscription } from './vip';
+import { vipAddPaidMonth, vipCount, vipEndingSoon, vipGrant, vipLookup, vipLookupAnswer, vipMarkReminded, vipOf, vipRecord, vipReminderMail, vipSetSubscription } from './vip';
 import { cancelSubscription, createPreference, createSubscription, getAuthorizedPayment, getPayment, getSubscription, paymentApproved, paymentPending, shopOrderOf, shopPaymentFor, signatureValid, type MpConfig } from './mp';
 import { isTown, moveCharacter } from './move';
 import { fetchTransfers, formatUsdt, isTronAddress, matchOrders, pickAmount } from './usdt';
@@ -254,7 +254,12 @@ async function gmRequest(path: string, req: Request, url: URL): Promise<Response
   const bans = await gmBans(req, path, account.login);
   if (bans) return bans;
   if (req.method === 'GET' && path === '/api/gm/winners') return json(monthly.winners());
-  if (req.method === 'GET' && path === '/api/gm/vip') return json(await vipList(sql));
+  if (req.method === 'GET' && path === '/api/gm/vip') return json({ count: await vipCount(sql) });
+  if (req.method === 'GET' && path === '/api/gm/vip/find') {
+    const name = (url.searchParams.get('name') ?? '').trim().slice(0, 10);
+    if (!name) return json({ error: 'Escribí un nombre.' }, 400);
+    return json({ answer: vipLookupAnswer(name, await vipLookup(sql, name)) });
+  }
   if (req.method === 'GET' && path === '/api/gm/npc-log') return json(await npcLog(sql));
   if (req.method === 'POST' && path === '/api/gm/vip') {
     const body = await readJson(req);
