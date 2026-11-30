@@ -15,6 +15,19 @@ export function decryptMapFile(pbyDst: Uint8Array, pbySrc: Uint8Array, iSize: In
   return iSize;
 }
 
+/** The inverse of `decryptMapFile`: a map file the original reads back (ours, for maps we build). */
+export function encryptMapFile(pbyDst: Uint8Array, pbySrc: Uint8Array, iSize: Int): Int {
+  let wMapKey = 0x5E;
+
+  for (let i = 0; i < iSize; ++i) {
+    pbyDst[i] = castToByte(pbySrc[i] + castToByte(wMapKey)) ^ XOR_KEY[i % 16];
+
+    wMapKey = castToByte(pbyDst[i] + 0x3D);
+  }
+
+  return iSize;
+}
+
 export function convertBux(Buffer: Uint8Array, Size: Int): void {
   for (let i = 0; i < Size; ++i) {
     Buffer[i] ^= BUX_CODE[i % 3];

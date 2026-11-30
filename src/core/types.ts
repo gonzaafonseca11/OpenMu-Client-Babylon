@@ -154,6 +154,8 @@ export enum ENUM_WORLD {
   WD_79UNITEDMARKETPLACE = 79,
   WD_80KARUTAN1 = 80,
   WD_81KARUTAN2 = 81,
+  // Ours: the MU Bardo MOBA (versions/shared/maps/moba), a map the original never had.
+  WD_90MOBA = 90,
   NUM_WD,
 }
 

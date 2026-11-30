@@ -40,6 +40,7 @@ import { loginsceneLayer } from './loginscene';
 import { lorenmarketLayer } from './lorenmarket';
 import { karutan1Layer } from './karutan1';
 import { karutan2Layer } from './karutan2';
+import { mobaLayer } from './moba';
 
 /**
  * Every map the client can load. The only place maps are enumerated: no
@@ -88,4 +89,5 @@ export const MAP_LAYERS: readonly MapLayer[] = [
   lorenmarketLayer,
   karutan1Layer,
   karutan2Layer,
+  mobaLayer,
 ];

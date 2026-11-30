@@ -102,6 +102,8 @@ water, ground picks, minimap data and the base class for map objects. There is n
 - `versions/shared/maps/mapRows.golden.test.ts`: every world's overlays, snow bed, water, rest
   objects, lean boxes, fixups and grass, pinned across the move into the map folders.
 - `mapEdits.test.ts`: an edit drops and adds records, sets and clears tile flags in order and lays its floor.
+- `mapFileEncryption.test.ts`: `encryptMapFile` is undone by `decryptMapFile` and writes a shipped map file back byte
+  for byte (the MOBA's files, tools/moba).
 - `getTilesList.test.ts`: a tile name with a folder (`World5/TileGrass01`) is read from that folder (`tileFile`), so a
   map may list another's tile (the Lorencia ring, ours).
 - `mapTerrain.test.ts`: only Icarus hides its ground; rest objects and lean boxes and the
