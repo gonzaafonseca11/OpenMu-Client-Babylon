@@ -300,6 +300,8 @@ async function usdtOrder() {
   const { ok, body } = await post('/api/vip/usdt/order', {});
   if (!ok) { $('#vip-pay-error').textContent = body.error || 'No se pudo.'; return; }
   $('#vip-usdt-amount').textContent = body.amount;
+  $('#vip-usdt-amount2').textContent = body.amount;
+  usdtLock('vip');
   $('#vip-usdt-address').textContent = body.address;
   $('#vip-usdt-until').textContent = new Date(body.until).toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' });
   $('#vip-usdt-ok').textContent = '';
@@ -409,8 +411,16 @@ function shopPayBox(title) {
   $('#shop-pay').scrollIntoView({ behavior: 'smooth', block: 'center' });
 }
 
+/** The address and "Ya pagué" stay hidden until the player ticks that they read how much has to arrive. */
+function usdtLock(prefix) {
+  $(`#${prefix}-usdt-ack`).checked = false;
+  $(`#${prefix}-usdt-unlocked`).hidden = true;
+}
+
 function shopUsdt(body) {
   $('#shop-usdt-amount').textContent = body.amount;
+  $('#shop-usdt-amount2').textContent = body.amount;
+  usdtLock('shop');
   $('#shop-usdt-address').textContent = body.address;
   $('#shop-usdt-until').textContent = new Date(body.until).toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' });
   $('#shop-pay-usdt').hidden = false;
@@ -853,6 +863,9 @@ document.addEventListener('DOMContentLoaded', () => {
   $('#vip-subscribe').addEventListener('click', () => vipPay('/api/vip/subscribe'));
   $('#vip-cancel').addEventListener('click', () => vipPay('/api/vip/cancel'));
   $('#vip-mp').addEventListener('click', mpOpen);
+  for (const prefix of ['vip', 'shop']) {
+    $(`#${prefix}-usdt-ack`).addEventListener('change', e => { $(`#${prefix}-usdt-unlocked`).hidden = !e.target.checked; });
+  }
   $('#shop-char').addEventListener('change', shopCards);
   $('#shop-pay-go').addEventListener('click', () => { if (shopUrl) location.href = shopUrl; });
   $('#shop-vip-go').addEventListener('click', async () => {

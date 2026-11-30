@@ -250,10 +250,16 @@
             <button class="btn btn-play" type="button" id="vip-subscribe">Suscribirme</button>
           </div>
           <div class="vip-pay" id="vip-usdt-box" hidden>
-            <p>Mandá <b>exactamente <span id="vip-usdt-amount"></span> USDT</b> por la red <b>TRON (TRC20)</b> a esta dirección:</p>
-            <p><code id="vip-usdt-address"></code> <button class="btn btn-ghost" type="button" id="vip-usdt-copy">Copiar</button></p>
-            <p class="hint">Los centavos identifican tu pago: si mandás otro monto, no se activa solo. Tenés hasta las <span id="vip-usdt-until"></span>. Cuando llega, el VIP se activa solo (1 mes).</p>
-            <button class="btn btn-play" type="button" id="vip-usdt-check">Ya pagué</button>
+            <p>Tenés que pagar <b><span id="vip-usdt-amount"></span> USDT</b> por la red <b>TRON (TRC20)</b>, hasta las <span id="vip-usdt-until"></span>.</p>
+            <div class="usdt-warn">
+              <p>⚠️ <b>Importante:</b> asegurate de que el monto <b>que llega</b> sea exactamente <b><span id="vip-usdt-amount2"></span> USDT</b>. Si tu exchange (Binance u otro) cobra comisión, sumala al monto que enviás: fijate en "monto a recibir". Los centavos identifican tu pago: si llega otro monto, no se acredita solo.</p>
+              <label class="usdt-ack"><input type="checkbox" id="vip-usdt-ack"> Leí y entiendo</label>
+            </div>
+            <div id="vip-usdt-unlocked" hidden>
+              <p>Dirección: <code id="vip-usdt-address"></code> <button class="btn btn-ghost" type="button" id="vip-usdt-copy">Copiar</button></p>
+              <p class="hint">Cuando llega, el VIP se activa solo (1 mes).</p>
+              <button class="btn btn-play" type="button" id="vip-usdt-check">Ya pagué</button>
+            </div>
             <p class="ok" id="vip-usdt-ok" role="status"></p>
           </div>
           <p class="error" id="vip-pay-error" role="alert"></p>
@@ -332,10 +338,15 @@
           <button class="btn btn-play" type="button" id="shop-pay-go">Ir a pagar</button>
         </div>
         <div id="shop-pay-usdt" hidden>
-          <p>Mandá <b>exactamente <span id="shop-usdt-amount"></span> USDT</b> por la red <b>TRON (TRC20)</b> a esta dirección:</p>
-          <p><code id="shop-usdt-address"></code> <button class="btn btn-ghost" type="button" id="shop-usdt-copy">Copiar</button></p>
-          <p class="hint">Los centavos identifican tu pago: si mandás otro monto, no llega solo. Tenés hasta las <span id="shop-usdt-until"></span>.</p>
-          <button class="btn btn-play" type="button" id="shop-usdt-check">Ya pagué</button>
+          <p>Tenés que pagar <b><span id="shop-usdt-amount"></span> USDT</b> por la red <b>TRON (TRC20)</b>, hasta las <span id="shop-usdt-until"></span>.</p>
+          <div class="usdt-warn">
+            <p>⚠️ <b>Importante:</b> asegurate de que el monto <b>que llega</b> sea exactamente <b><span id="shop-usdt-amount2"></span> USDT</b>. Si tu exchange (Binance u otro) cobra comisión, sumala al monto que enviás: fijate en "monto a recibir". Los centavos identifican tu pago: si llega otro monto, no se acredita solo.</p>
+            <label class="usdt-ack"><input type="checkbox" id="shop-usdt-ack"> Leí y entiendo</label>
+          </div>
+          <div id="shop-usdt-unlocked" hidden>
+            <p>Dirección: <code id="shop-usdt-address"></code> <button class="btn btn-ghost" type="button" id="shop-usdt-copy">Copiar</button></p>
+            <button class="btn btn-play" type="button" id="shop-usdt-check">Ya pagué</button>
+          </div>
         </div>
         <p class="ok" id="shop-pay-ok" role="status"></p>
         <p class="error" id="shop-error" role="alert"></p>

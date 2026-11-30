@@ -136,7 +136,11 @@ h1 { margin: 0 0 4px; font-size: 28px; }
 .shop-card .actions { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; }
 .shop-premium { border-width: 2px; box-shadow: 0 0 18px rgba(255, 196, 64, .35); }
 .shop-counter { margin: 0; font-weight: 700; color: var(--gold); }
-.shop-pay code { word-break: break-all; color: var(--gold); }
+.usdt-warn { margin: 10px 0; padding: 10px 12px; border: 1px dashed var(--gold); border-radius: 8px; }
+.usdt-warn p { margin: 0 0 8px; }
+.usdt-ack { display: flex; align-items: center; gap: 8px; font-weight: 700; cursor: pointer; }
+.usdt-ack input { width: 20px; height: 20px; }
+.vip-pay code, .shop-pay code { word-break: break-all; color: var(--gold); }
 .vip-pay code { word-break: break-all; color: var(--gold); }
 .vip-email { display: grid; gap: 6px; margin-top: 10px; font-size: 14px; color: var(--muted); max-width: 420px; }
 .info-table th, .info-table td { padding: 10px 14px; text-align: left; border-bottom: 1px solid var(--line); vertical-align: top; }
