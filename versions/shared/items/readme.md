@@ -66,5 +66,7 @@ petItems.ts           pet and mount item numbers in group 13 (PET_GROUP, DARK_HO
 ## The small wings (12/130-135)
 OpenMU sells them (Santa Village, the Dark Knight Merchant), but Season 6 has no model for them. Their
 files draw each class's first wing (Small Cape of Lord the Cape of Lord) so the bag and the shops show
-them; worn, they still draw nothing, as in the original (`actors/deserializeAppearance.ts`). Class
+them, at their own icon scale (`interface/item_icons/smallWingIconScale.ts`). Worn, the wings hang that model at 0.6 and
+the two capes hang their class cape cloth smaller (`actors/wings.ts`, `cloaks`); other players are read from
+byte 17 of the appearance (`actors/deserializeAppearance.ts`). Class
 columns are `item_eng.bmd`'s (Heaven and Satan open to the MG); `miniWings.test.ts` checks them.

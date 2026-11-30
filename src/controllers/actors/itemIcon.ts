@@ -11,6 +11,7 @@ import {
   forgetLiveItemIcons,
   ITEM_ICON_SCALE,
   ITEM_ICON_SCALE_DEFAULT,
+  SMALL_WING_ICON_SCALE,
   itemIconPose,
   type LiveItemIconSource,
   type LiveItemSpinSource,
@@ -45,7 +46,7 @@ export function itemIconJob(scene: Scene, item: Item): IconShotJob | null {
   const key = `${item.group}_${item.num}`;
   const pose = itemIconPose(item.group, item.num, item.lvl ?? 0, isTwoHanded(item));
   const file = pose.model?.file ?? def.szModelFolder + def.szModelName;
-  const scale = pose.model?.scale ?? ITEM_ICON_SCALE[key] ?? ITEM_ICON_SCALE_DEFAULT;
+  const scale = pose.model?.scale ?? ITEM_ICON_SCALE[key] ?? SMALL_WING_ICON_SCALE[key] ?? ITEM_ICON_SCALE_DEFAULT;
   const width = (def.X || 1) * SQUARE;
   const height = (def.Y || 1) * SQUARE;
   const unit = ITEM_ICON_UNITS_PER_PIXEL * M;

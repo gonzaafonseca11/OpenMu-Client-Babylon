@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Item } from '../../ecs/world';
-import { WING_OF_RUIN, WING_OF_STORM, WINGS_OF_DARKNESS, wingSpec } from './wings';
+import { WING_OF_RUIN, WING_OF_STORM, WINGS_OF_DARKNESS, wingBone, wingLinkMatrix, wingSpec } from './wings';
 
 /** Every `light` callback a wing spec holds: its wakes, held sprites and mesh passes. */
 function lightsOf(num: number) {
@@ -25,5 +25,23 @@ describe('the wing lights', () => {
     expect([...smoke(0)]).toEqual([0.5, 0.5, 0.5]);
     const l = 0.5 + Math.abs(Math.sin(1000 * 0.0004)) * 0.4;
     expect([...smoke(1000)]).toEqual([l, l, l]);
+  });
+});
+
+// OpenMU's small wings (12/130-135): each class's first wing, worn smaller; the two capes are cloth only.
+describe('the small wings', () => {
+  it('hang the first wing at a smaller scale from the back bone', () => {
+    for (const [small, first] of [[131, 41], [132, 0], [133, 1], [134, 2]]) {
+      const spec = wingSpec({ group: 12, num: small } as Item);
+      expect(spec?.scale).toBeLessThan(1);
+      expect(spec?.blendMesh).toBe(wingSpec({ group: 12, num: first } as Item)?.blendMesh);
+      expect(wingLinkMatrix(spec)?.m[0]).toBeCloseTo(spec?.scale ?? 1);
+      expect(wingBone(spec)).toBe(47);
+    }
+  });
+
+  it('draw the small capes as cloth alone', () => {
+    expect(wingSpec({ group: 12, num: 130 } as Item)?.clothOnly).toBe(true);
+    expect(wingSpec({ group: 12, num: 135 } as Item)?.clothOnly).toBe(true);
   });
 });

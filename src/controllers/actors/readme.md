@@ -284,3 +284,9 @@ Mantle of Monarch and Cape of Overrule keep their model and add cloth.
   NewUIMyInventory.cpp:1050-1083). The soul and Divine Pants carry a cloth of their own on `PantsCloth`
   (ZzzObject.cpp:10610-10680) and the Magic Skeletons one made of their mesh (`CPhysicsClothMesh`); the
   Crusts, Fred and the rings' bodies theirs (`versions/shared/cloaks/readme.md`).
+
+## Small wings (Mu Bardo)
+OpenMU's small wings (12/130-135) have no Season 6 model. `wings.ts` wears each as its class's first wing
+with a `scale` (0.6), applied through the bone link matrix (`wingLinkMatrix`); the Small Cape of Lord and the
+Little Warrior's Cloak are cloth only (`versions/shared/cloaks`). `deserializeAppearance.ts` reads which one
+another player wears from byte 17's top three bits, as OpenMU's `AppearanceSerializer.AddWing` writes it.

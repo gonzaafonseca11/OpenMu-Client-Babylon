@@ -36,6 +36,11 @@ export const WING_OF_DIMENSION = 43;
 /** The Rage Fighter's capes. */
 export const CAPE_OF_FIGHTER = 49;
 export const CAPE_OF_OVERRULE = 50;
+/** OpenMU's small wings (12/130-135); the two capes are cloth (`versions/shared/cloaks`). */
+export const SMALL_CAPE_OF_LORD = 130;
+export const LITTLE_WARRIORS_CLOAK = 135;
+/** Mu Bardo: Season 6 has no small wing model, so each wears its first wing at this size. */
+const SMALL_WING_SCALE = 0.6;
 
 /** Cape of Lord lives in the helper group (13). */
 export const CAPE_OF_LORD = 30;
@@ -130,6 +135,8 @@ export type WingSpec = {
   readonly flyPlaySpeed?: number;
   /** Capes are link-bound to bone 19 with an explicit matrix. */
   readonly cape?: 'emperor' | 'overrule';
+  /** Mu Bardo: the size the model is worn at (the small wings). */
+  readonly scale?: number;
   /**
    * No model on the character: `RenderLinkObject` skips the Cape of Lord and Cape of Fighter
    * (ZzzCharacter.cpp:7004-7011), which are the `CPhysicsCloth` alone (`versions/shared/cloaks`).
@@ -266,6 +273,13 @@ const WINGS: Readonly<Record<number, WingSpec>> = {
   // bone 19 (ZzzCharacter.cpp:6708-6714) with cloth beside it (:9777-9824, `versions/shared/cloaks`).
   [CAPE_OF_FIGHTER]: { blendMesh: -1, clothOnly: true },
   [CAPE_OF_OVERRULE]: { blendMesh: -1, cape: 'overrule' },
+  // Mu Bardo: the small wings, worn as their first wing at a smaller size.
+  [SMALL_CAPE_OF_LORD]: { blendMesh: -1, clothOnly: true },
+  131: { blendMesh: -1, scale: SMALL_WING_SCALE },
+  132: { blendMesh: 0, scale: SMALL_WING_SCALE },
+  133: { blendMesh: -1, scale: SMALL_WING_SCALE },
+  134: { blendMesh: -1, scale: SMALL_WING_SCALE },
+  [LITTLE_WARRIORS_CLOAK]: { blendMesh: -1, clothOnly: true },
 };
 
 const CAPES: Readonly<Record<number, WingSpec>> = {
@@ -286,6 +300,7 @@ export function wingSpec(item: Item | null | undefined): WingSpec | null {
 
 /** The link matrix a cape needs, or null for a plain bone-47 wing. */
 export function wingLinkMatrix(spec: WingSpec | null): Matrix | null {
+  if (spec?.scale) return Matrix.Scaling(spec.scale, spec.scale, spec.scale);
   if (!spec?.cape) return null;
   return angleLinkMatrix(CAPE_LINKS[spec.cape]);
 }

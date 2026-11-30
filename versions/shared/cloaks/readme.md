@@ -112,3 +112,8 @@ the capes, the Dark Lord's hair and skirt, the Magic Gladiator's robe, the team 
 - Not ported: the Dark Phoenix's hair (ZzzCharacter.cpp:8904-8920), which hangs on the bones of its second body
   (`o->Type++`, Monster57), a body this client does not draw yet.
 - `team_cloak.test.ts`: the duel and Battle Soccer colours, who they put a cloak on, and what it is.
+
+## Small capes (Mu Bardo)
+OpenMU's Small Cape of Lord (12/130) and Little Warrior's Cloak (12/135) hang the Dark Lord's and the Rage
+Fighter's cape cloth at a smaller size (`SMALL_CAPE_OF_LORD_CLOTH`, `LITTLE_WARRIORS_CLOAK_CLOTH`); putting one
+on or off resets the set like the full capes (`delete_cloth.ts`).

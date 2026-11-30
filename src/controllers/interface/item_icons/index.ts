@@ -1,5 +1,6 @@
 // What code outside the interface reads of the bag icons: the original's scale and pose tables and the live-icon slot.
 export { ITEM_ICON_SCALE, ITEM_ICON_SCALE_DEFAULT } from './itemIconScale';
+export { SMALL_WING_ICON_SCALE } from './smallWingIconScale';
 export {
   forgetLiveItemIcons,
   liveItemIcon,

@@ -45,3 +45,16 @@ describe('Dark Raven in slot 1', () => {
     expect(app.rightHand).toMatchObject({ group: 5, num: 5 });
   });
 });
+
+// OpenMU writes a small wing as the 3rd level with no id and its number in byte 17's top three bits.
+describe('the small wings in the wing slot', () => {
+  it('reads 12/130-135 from byte 17', () => {
+    for (let i = 1; i <= 6; i++) {
+      const b = new Uint8Array(18).fill(0);
+      b[0] = CharacterClassNumber.DarkWizard << 3;
+      b[5] = 0x0c;
+      b[17] = i << 5;
+      expect(deserializeAppearance(new DataView(b.buffer)).wings).toMatchObject({ group: 12, num: 129 + i });
+    }
+  });
+});

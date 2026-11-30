@@ -1,12 +1,24 @@
 import type { CloakWearer } from '@/controllers/actors/cloaks';
-import { CAPE_OF_EMPEROR, CAPE_OF_FIGHTER, CAPE_OF_LORD, CAPE_OF_OVERRULE, HELPER_GROUP, WING_GROUP, WING_OF_RUIN } from '@/controllers/actors/wings';
+import {
+  CAPE_OF_EMPEROR,
+  CAPE_OF_FIGHTER,
+  CAPE_OF_LORD,
+  CAPE_OF_OVERRULE,
+  HELPER_GROUP,
+  LITTLE_WARRIORS_CLOAK,
+  SMALL_CAPE_OF_LORD,
+  WING_GROUP,
+  WING_OF_RUIN,
+} from '@/controllers/actors/wings';
 import type { Item } from '@/ecs/world';
 
 /** The wings whose change deletes the whole set: the Wing of Ruin, the capes and the Mantle (WSclient.cpp:2474-2491). */
 function clothWing(wing: Item | null): boolean {
   if (!wing) return false;
   if (wing.group === HELPER_GROUP) return wing.num === CAPE_OF_LORD;
-  return wing.group === WING_GROUP && (wing.num === WING_OF_RUIN || wing.num === CAPE_OF_EMPEROR || wing.num === CAPE_OF_FIGHTER || wing.num === CAPE_OF_OVERRULE);
+  // Mu Bardo: the small capes too (SMALL_CAPE_OF_LORD, LITTLE_WARRIORS_CLOAK).
+  const capes = [WING_OF_RUIN, CAPE_OF_EMPEROR, CAPE_OF_FIGHTER, CAPE_OF_OVERRULE, SMALL_CAPE_OF_LORD, LITTLE_WARRIORS_CLOAK];
+  return wing.group === WING_GROUP && capes.includes(wing.num);
 }
 
 /**

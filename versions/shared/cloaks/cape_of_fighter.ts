@@ -7,7 +7,7 @@ import {
   PCT_SHORT_SHOULDER,
   type ClothSpec,
 } from '@/controllers/cloth';
-import { CAPE_OF_FIGHTER, CAPE_OF_OVERRULE, WING_GROUP } from '@/controllers/actors/wings';
+import { CAPE_OF_FIGHTER, CAPE_OF_OVERRULE, LITTLE_WARRIORS_CLOAK, WING_GROUP } from '@/controllers/actors/wings';
 import type { Item } from '@/ecs/world';
 
 /** The Rage Fighter's cloth 0, the cape: `Item\NCcape.tga` (BITMAP_NCCAPE), 180 x 170 (ZzzCharacter.cpp:9799-9806). */
@@ -50,5 +50,9 @@ const strap = (x: number, flags: number, reach: number): ClothSpec => ({
 });
 export const CAPE_OF_OVERRULE_STRAPS = [strap(25, PCT_ELASTIC_RAGE_L, 45), strap(-25, PCT_ELASTIC_RAGE_R, 50)] as const;
 
+/** Mu Bardo: OpenMU's Little Warrior's Cloak (12/135), the same cape smaller. */
+export const LITTLE_WARRIORS_CLOAK_CLOTH: ClothSpec = { ...CAPE_OF_FIGHTER_CLOTH, size: [110, 105] };
+
 export const isCapeOfFighter = (wing: Item | null): boolean => wing?.group === WING_GROUP && wing.num === CAPE_OF_FIGHTER;
+export const isLittleWarriorsCloak = (wing: Item | null): boolean => wing?.group === WING_GROUP && wing.num === LITTLE_WARRIORS_CLOAK;
 export const isCapeOfOverrule = (wing: Item | null): boolean => wing?.group === WING_GROUP && wing.num === CAPE_OF_OVERRULE;

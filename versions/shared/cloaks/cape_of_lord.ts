@@ -1,5 +1,5 @@
 import { PCT_CURVED, PCT_HEAVY, PCT_MASK_ALPHA, PCT_SHORT_SHOULDER, type ClothSpec } from '@/controllers/cloth';
-import { CAPE_OF_EMPEROR, CAPE_OF_LORD, HELPER_GROUP, WING_GROUP } from '@/controllers/actors/wings';
+import { CAPE_OF_EMPEROR, CAPE_OF_LORD, HELPER_GROUP, SMALL_CAPE_OF_LORD, WING_GROUP } from '@/controllers/actors/wings';
 import type { Item } from '@/ecs/world';
 
 /** The cape's spheres: the upper back, bone 17 (ZzzCharacter.cpp:9737-9740). */
@@ -46,5 +46,9 @@ const strap = (x: number, y: number): ClothSpec => ({
 });
 export const MANTLE_OF_MONARCH_STRAPS = [strap(30, 15), strap(-30, 20)] as const;
 
+/** Mu Bardo: OpenMU's Small Cape of Lord (12/130), the same cape smaller. */
+export const SMALL_CAPE_OF_LORD_CLOTH: ClothSpec = { ...CAPE_OF_LORD_CLOTH, size: [110, 110] };
+
 export const isCapeOfLord = (wing: Item | null): boolean => wing?.group === HELPER_GROUP && wing.num === CAPE_OF_LORD;
+export const isSmallCapeOfLord = (wing: Item | null): boolean => wing?.group === WING_GROUP && wing.num === SMALL_CAPE_OF_LORD;
 export const isMantleOfMonarch = (wing: Item | null): boolean => wing?.group === WING_GROUP && wing.num === CAPE_OF_EMPEROR;

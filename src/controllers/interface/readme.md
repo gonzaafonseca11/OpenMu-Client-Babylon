@@ -72,7 +72,8 @@ windows themselves are content in `versions/shared/ui/` (see
   `ConvertY`); `mu_text` maps the original's four GDI Tahoma faces (Winmain.cpp:1251-1254).
 - `item_icons/`: the generated fit table (`tools/itemIconFit.ts`) and the per-item inventory scale
   from `RenderObjectScreen` (ZzzInventory.cpp:8906-9674). Do not edit. Which icon files exist is
-  `assets/itemIconManifest.ts` (`tools/itemIconManifest.ts`).
+  `assets/itemIconManifest.ts` (`tools/itemIconManifest.ts`). `smallWingIconScale.ts` is ours (Mu Bardo):
+  the scale of OpenMU's small wings (12/130-135), which draw a bigger wing's model in fewer squares.
   `liveItemIcon.ts` (on `item_icons/index.ts`): the slot `item_icon` asks for an icon the pack has no
   file for (`liveItemIcon(item)`, observable, asked once per look until `forgetLiveItemIcons()`, which
   the app's source calls when the item-effects option changes); the app fills it at boot

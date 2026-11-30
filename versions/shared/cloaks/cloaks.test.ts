@@ -599,3 +599,24 @@ describe('the death fade (DeadCharacter\'s DeleteCloth every frame, ZzzCharacter
     expect([set.count, set.specs[3]?.at, set.specs[3]?.flags]).toEqual([3, [0, 10, -5], PCT_MASK_ALPHA | PCT_HEAVY | PCT_STICKED | PCT_SHORT_SHOULDER]);
   });
 });
+
+// OpenMU's small capes (12/130 Small Cape of Lord, 12/135 Little Warrior's Cloak): the class's cape, smaller.
+describe('the small capes', () => {
+  const SMALL_CAPE_OF_LORD: Item = { group: 12, num: 130 };
+  const LITTLE_WARRIORS_CLOAK: Item = { group: 12, num: 135 };
+
+  it('hang the cape cloth at a smaller size', () => {
+    const lord = wear({ wing: SMALL_CAPE_OF_LORD }).out[2];
+    expect(lord?.front).toBe('Player/DarklordRobe.OZT');
+    expect(lord?.size[0]).toBeLessThan(180);
+    const fighter = wear({ charClass: C.RageFighter, wing: LITTLE_WARRIORS_CLOAK }).out[0];
+    expect(fighter?.front).toBe('Item/NCcape.OZT');
+    expect(fighter?.size[0]).toBeLessThan(180);
+  });
+
+  it('reset the set when one goes on, as the full capes do', () => {
+    const { set } = wear({ wing: null, hero: true });
+    run(wearer({ wing: SMALL_CAPE_OF_LORD, wingBefore: null, hero: true }), 1, set);
+    expect(set.drops).toBe(1);
+  });
+});

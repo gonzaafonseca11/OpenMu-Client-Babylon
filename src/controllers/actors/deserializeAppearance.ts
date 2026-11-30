@@ -263,9 +263,12 @@ function wingFromAppearance(app: DataView): Item | null {
   const id = app.getUint8(9) & 0x07;
   const num = WING_NUMBERS[level]?.[id];
 
-  // 3rd-level bits with no id: one of the "small" wings (WingIndex 130-135),
-  // which byte 17 distinguishes. Season 6 has no model for any of them.
-  if (num === undefined) return null;
+  // 3rd-level bits with no id: one of OpenMU's small wings (12/130-135), its
+  // number in byte 17's top three bits (AppearanceSerializer.AddWing).
+  if (num === undefined) {
+    const small = app.byteLength > 17 ? app.getUint8(17) >> 5 : 0;
+    return level === 0x0c && small >= 1 && small <= 6 ? { num: 129 + small, group: 12, lvl: 0 } : null;
+  }
 
   // Cape of Lord is the one wing that lives in the helper group (13) - the
   // preview has no room for a group, so the table names it.
