@@ -204,6 +204,11 @@ everything the stack reads is rendered from `mu.env`, so `mu config` can change 
   Give the item the same price in OpenMU (an `ItemPriceDefinition`), or the window shows one price and the
   server charges another.
 
+  `serverQueue` (`MU_SERVER_QUEUE` in `mu.env`, default none) caps the players each game server takes,
+  as `port+port=cap` separated by `,` (like `55901+55902=120`, both ports of one server). Past the cap
+  the proxy holds the socket in a waiting list and tells the client its place and the estimated wait
+  (`proxy/queue/readme.md`).
+
   `optionDefaults` (`MU_OPTION_DEFAULTS` in `mu.env`, default none) is what a player's browser
   starts on, as `option=value` separated by `,`: `fidelity` 0-2 (the improvements: Classic, Enhanced,
   Ultra), `lightingQuality` and `materialQuality` 0-2 (the graphics tiers, Classic first) and

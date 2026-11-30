@@ -34,3 +34,5 @@ export type {
   EscrowStatusName,
 } from './escrowWire';
 export { PING_LIMITS } from './pingProtocol';
+export { QueueSub, decodeQueueFrame, encodeQueueAdmitted, encodeQueueWaiting, isQueueFrame } from './queueProtocol';
+export type { QueueMessage } from './queueProtocol';

@@ -67,6 +67,11 @@ describe('service env', () => {
     expect(serviceEnv({ ...domain, band: false, shopDelivery: true }).proxy?.BAND).toBe('off');
     expect(serviceEnv({ ...domain, shopDelivery: true }).cashshop?.CASHSHOP_FULFIL).toBe('on');
   });
+
+  it('hands the proxy the server caps, none by default', () => {
+    expect(env.proxy?.QUEUE_CAPS).toBe('');
+    expect(serviceEnv({ ...domain, serverQueue: '55901+55902=120' }).proxy?.QUEUE_CAPS).toBe('55901+55902=120');
+  });
 });
 
 describe('compose interpolation', () => {

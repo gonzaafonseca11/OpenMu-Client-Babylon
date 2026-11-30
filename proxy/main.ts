@@ -15,6 +15,8 @@ import { isBandFrame } from "../src/controllers/net/protocols/bandProtocol";
 import { PingHub, type PingPeer } from "./ping/hub";
 import { isPingFrame } from "../src/controllers/net/protocols/pingProtocol";
 import { SERVER_MANIFEST_PATH, serverManifestResponse } from "./serverManifest";
+import { ServerQueue, parseQueueCaps } from "./queue/serverQueue";
+import { encodeQueueAdmitted, encodeQueueWaiting } from "../src/controllers/net/protocols/queueProtocol";
 
 const PORT = process.env.PORT || "3000";
 const HOSTNAME = process.env.HOSTNAME || '0.0.0.0';
@@ -118,6 +120,29 @@ if (!ALLOW_RULES.length) {
   console.log(
     `allowed targets: ${ALLOW_RULES.map(r => (r.port === null ? r.host : `${r.host}:${r.port}`)).join(", ")}`
   );
+}
+
+/**
+ * Mu Bardo: players per game server, with a waiting list past the cap (queue/serverQueue.ts).
+ * `QUEUE_CAPS=55901+55902=120,55903+55904=200`; unset lets everyone straight in, as before.
+ */
+const queue = new ServerQueue<ServerWebSocket<RelayData>>(parseQueueCaps(process.env.QUEUE_CAPS ?? ""));
+const QUEUE_REFRESH_MS = 15_000;
+
+/** The place in line and the estimated wait, to a socket that is waiting. */
+function sendQueueStatus(ws: ServerWebSocket<RelayData>): void {
+  const status = queue.status(ws);
+  if (status) ws.send(encodeQueueWaiting(status));
+}
+
+if (queue.enabled) {
+  console.log(`server queue: ${queue.counts().map(g => `${g.ports.join("+")} max ${g.cap}`).join(", ")}`);
+  let last = "";
+  setInterval(() => {
+    for (const ws of queue.allWaiting()) sendQueueStatus(ws);
+    const line = queue.counts().map(g => `${g.ports[0]} ${g.inside}/${g.cap} (${g.waiting} waiting)`).join(", ");
+    if (line !== last) console.log(`server queue: ${(last = line)}`);
+  }, QUEUE_REFRESH_MS);
 }
 
 /** The per-packet hex dump. Priceless locally, far too loud against a real server. */
@@ -433,125 +458,150 @@ Bun.serve<WebSocketData>({
         relay.send(PingHub.hello());
       }
 
-      // Connect to TCP server
-      Bun.connect({
-        hostname: relay.data.targetHost,
-        port: relay.data.targetPort,
-        socket: {
-          data(socket, data) {
-            if (LOG_PACKETS) console.log("data from tcp:", stringifyPacket(data));
-
-            const forwarded = asBufferSource(data);
-
-            relay.send(forwarded);
-
-            // The server's side of the login: the sniffer names a socket only
-            // once the game server has said yes, never off the client's own
-            // claim. Same copy discipline as the other direction.
-            if (typeof forwarded !== "string") {
-              const copy = new Uint8Array(forwarded);
-              const confirmed = relay.data.presence.feedFromServer(copy);
-              const track = relay.data.track;
-              if (track) {
-                if (confirmed) track.setAccount(confirmed);
-                track.feedServer(copy);
-              }
-            }
-          },
-          open(socket) {
-            relay.data.tcpSocket = socket;
-          },
-          close() { },
-          drain() { },
-          error(socket, error) {
-            console.log(`tcp error:`, error);
-            relay.data.tcpSocket = undefined;
-            relay.close();
-          },
-
-          // client-specific handlers
-          connectError(socket, error) {
-            console.log(
-              `tcp connect error(${relay.data.targetHost}:${relay.data.targetPort}):`,
-              error
-            );
-            // Tell the client now. Left open, the ws just sits there and the
-            // player waits on a game server that was never reached - which is
-            // also what the client's address fallback keys off.
-            relay.close();
-          }, // connection failed
-          end() {
-            relay.data.tcpSocket = undefined;
-            relay.close();
-          }, // connection closed by server
-          timeout() { }, // connection timed out
-        },
-      });
+      // A full game server: the socket waits in line and is dialled when one inside leaves.
+      if (queue.join(relay.data.targetPort, relay) === "queued") {
+        sendQueueStatus(relay);
+        return;
+      }
+      dialGame(relay);
     },
     message(ws, message) {
-      if (ws.data.kind === "admin") {
-        if (ws.data.socket && hub && typeof message === "string") hub.receive(ws.data.socket, message);
-        return;
-      }
-
-      const relay = ws as ServerWebSocket<RelayData>;
-
-      // A band frame is the proxy's to handle and never the game server's:
-      // swallowed whether the relay is on or off, before the log and the
-      // write, and never shown to the sniffers.
-      if (typeof message !== "string") {
-        const bytes = asBufferSource(message) as Uint8Array;
-        if (isBandFrame(bytes)) {
-          if (band && relay.data.band) band.receive(relay.data.band, bytes);
-          return;
-        }
-        if (isPingFrame(bytes)) {
-          if (ping && relay.data.ping) ping.receive(relay.data.ping, bytes);
-          return;
-        }
-      }
-
-      const socket = relay.data.tcpSocket;
-      if (socket) {
-        if (LOG_PACKETS) console.log("data from ws:", stringifyPacket(message));
-
-        const forwarded = asBufferSource(message);
-
-        socket.write(forwarded);
-        socket.flush();
-
-        // After the write, and on its own copy: the sniffer decrypts in place
-        // and must never touch what goes to the game server.
-        if (typeof forwarded !== "string") {
-          const copy = new Uint8Array(forwarded);
-          relay.data.presence.feed(copy);
-          relay.data.track?.feedClient(copy);
-        }
-      }
+      onMessage(ws, message);
     },
     close(ws) {
-      if (ws.data.kind === "admin") {
-        if (ws.data.socket && hub) hub.detach(ws.data.socket);
-        return;
-      }
-
-      const relay = ws as ServerWebSocket<RelayData>;
-      clients.delete(relay);
-      relay.data.presence.close();
-      // Before the tracker closes the session: the gone / leave notices
-      // still need its map and scope.
-      if (relay.data.band) band?.detach(relay.data.band);
-      if (relay.data.ping) ping?.detach(relay.data.ping);
-      if (relay.data.track) tracker?.close(relay.data.track);
-
-      const socket = relay.data.tcpSocket;
-      if (socket) {
-        socket.flush();
-        socket.end();
-        relay.data.tcpSocket = undefined;
-      }
+      onClose(ws);
     },
   },
 });
+
+/** Connects a let-in socket to its game server and relays both ways. */
+function dialGame(relay: ServerWebSocket<RelayData>): void {
+  Bun.connect({
+    hostname: relay.data.targetHost,
+    port: relay.data.targetPort,
+    socket: {
+      data(socket, data) {
+        if (LOG_PACKETS) console.log("data from tcp:", stringifyPacket(data));
+
+        const forwarded = asBufferSource(data);
+
+        relay.send(forwarded);
+
+        // The server's side of the login: the sniffer names a socket only
+        // once the game server has said yes, never off the client's own
+        // claim. Same copy discipline as the other direction.
+        if (typeof forwarded !== "string") {
+          const copy = new Uint8Array(forwarded);
+          const confirmed = relay.data.presence.feedFromServer(copy);
+          const track = relay.data.track;
+          if (track) {
+            if (confirmed) track.setAccount(confirmed);
+            track.feedServer(copy);
+          }
+        }
+      },
+      open(socket) {
+        relay.data.tcpSocket = socket;
+      },
+      close() { },
+      drain() { },
+      error(socket, error) {
+        console.log(`tcp error:`, error);
+        relay.data.tcpSocket = undefined;
+        relay.close();
+      },
+
+      // client-specific handlers
+      connectError(socket, error) {
+        console.log(
+          `tcp connect error(${relay.data.targetHost}:${relay.data.targetPort}):`,
+          error
+        );
+        // Tell the client now. Left open, the ws just sits there and the
+        // player waits on a game server that was never reached - which is
+        // also what the client's address fallback keys off.
+        relay.close();
+      }, // connection failed
+      end() {
+        relay.data.tcpSocket = undefined;
+        relay.close();
+      }, // connection closed by server
+      timeout() { }, // connection timed out
+    },
+  });
+}
+
+function onMessage(ws: ServerWebSocket<WebSocketData>, message: string | Buffer): void {
+  if (ws.data.kind === "admin") {
+    if (ws.data.socket && hub && typeof message === "string") hub.receive(ws.data.socket, message);
+    return;
+  }
+
+  const relay = ws as ServerWebSocket<RelayData>;
+
+  // A band frame is the proxy's to handle and never the game server's:
+  // swallowed whether the relay is on or off, before the log and the
+  // write, and never shown to the sniffers.
+  if (typeof message !== "string") {
+    const bytes = asBufferSource(message) as Uint8Array;
+    if (isBandFrame(bytes)) {
+      if (band && relay.data.band) band.receive(relay.data.band, bytes);
+      return;
+    }
+    if (isPingFrame(bytes)) {
+      if (ping && relay.data.ping) ping.receive(relay.data.ping, bytes);
+      return;
+    }
+  }
+
+  const socket = relay.data.tcpSocket;
+  if (socket) {
+    if (LOG_PACKETS) console.log("data from ws:", stringifyPacket(message));
+
+    const forwarded = asBufferSource(message);
+
+    socket.write(forwarded);
+    socket.flush();
+
+    // After the write, and on its own copy: the sniffer decrypts in place
+    // and must never touch what goes to the game server.
+    if (typeof forwarded !== "string") {
+      const copy = new Uint8Array(forwarded);
+      relay.data.presence.feed(copy);
+      relay.data.track?.feedClient(copy);
+    }
+  }
+}
+
+function onClose(ws: ServerWebSocket<WebSocketData>): void {
+  if (ws.data.kind === "admin") {
+    if (ws.data.socket && hub) hub.detach(ws.data.socket);
+    return;
+  }
+
+  const relay = ws as ServerWebSocket<RelayData>;
+  clients.delete(relay);
+  relay.data.presence.close();
+  // Before the tracker closes the session: the gone / leave notices
+  // still need its map and scope.
+  if (relay.data.band) band?.detach(relay.data.band);
+  if (relay.data.ping) ping?.detach(relay.data.ping);
+  if (relay.data.track) tracker?.close(relay.data.track);
+
+  const socket = relay.data.tcpSocket;
+  if (socket) {
+    socket.flush();
+    socket.end();
+    relay.data.tcpSocket = undefined;
+  }
+
+  // A waiting socket gives up its place; one inside lets the head of the line in.
+  const { admitted, moved } = queue.leave(relay);
+  for (const next of admitted) {
+    next.send(encodeQueueAdmitted());
+    dialGame(next);
+  }
+  for (const waiting of moved) sendQueueStatus(waiting);
+}
 
 console.log(`Listening...`);

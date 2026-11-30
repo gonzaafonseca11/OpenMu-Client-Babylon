@@ -54,6 +54,7 @@ export function serviceEnv(c: Config): Partial<Record<Service, Env>> {
       TRACK_RETAIN_DAYS: '3',
       BAND: onOff(c.band),
       PING: onOff(c.ping),
+      QUEUE_CAPS: c.serverQueue,
       WEATHER: onOff(c.weather),
       ADMIN_OPEN: 'off',
       ADMIN_DEMO: 'off',

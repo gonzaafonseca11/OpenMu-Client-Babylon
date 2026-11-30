@@ -90,6 +90,9 @@ export const Session = new (class {
    */
   connectionLost = false;
 
+  /** Mu Bardo: the chosen game server is full and the proxy holds this socket in line (`proxy/queue`). */
+  serverQueue: { ahead: number; etaSeconds: number | null } | null = null;
+
   loginProcessing = false;
 
   loginError?: string;
@@ -161,6 +164,7 @@ export const Session = new (class {
   onSocketLost(socket: WebSocket): void {
     if (socket === this.gsSocket) {
       this.gsSocket = undefined;
+      this.serverQueue = null;
       this.encryptor = undefined;
       this.cancelLoginRetry();
 
@@ -398,6 +402,17 @@ export const Session = new (class {
     }
   }
 
+  /** The proxy's queue frame (C1 FC): still waiting, or let in (null). The proxy answered, so no fallback. */
+  onServerQueue(status: { ahead: number; etaSeconds: number | null } | null): void {
+    this.onGameServerReached();
+    this.serverQueue = status;
+  }
+
+  /** The player gave up waiting: the socket closes and the proxy hands the place on. */
+  leaveServerQueue(): void {
+    this.disconnectFromGameServer();
+  }
+
   /** `GameServerEntered` arrived: this address works, drop the fallback. */
   onGameServerReached(): void {
     if (this.gsAttempt?.timer) clearTimeout(this.gsAttempt.timer);
@@ -433,6 +448,7 @@ export const Session = new (class {
     this.gsAttempt = null;
     this.gsSocket?.close();
     this.gsSocket = undefined;
+    this.serverQueue = null;
     // A new socket is a new set of round trips.
     NetStats.reset();
   }
@@ -604,6 +620,10 @@ export const Session = new (class {
       username: observable,
       password: observable,
       connectionLost: observable,
+      serverQueue: observable.ref,
+      onServerQueue: action,
+      leaveServerQueue: action,
+      disconnectFromGameServer: action,
       loginError: observable,
       loginProcessing: observable,
       rememberLogin: observable,

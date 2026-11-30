@@ -52,6 +52,8 @@ export type Config = {
   siteSocialLinks: string;
   band: boolean;
   ping: boolean;
+  /** Players per game server, with a waiting list past it (proxy `QUEUE_CAPS`): `port+port=cap` comma separated; empty = no cap. */
+  serverQueue: string;
   weather: boolean;
   shopDelivery: boolean;
   marketFee: number;
@@ -143,6 +145,7 @@ const KEYS: Record<keyof Config, string> = {
   siteSocialLinks: 'MU_SITE_SOCIAL_LINKS',
   band: 'MU_BAND',
   ping: 'MU_PING',
+  serverQueue: 'MU_SERVER_QUEUE',
   weather: 'MU_WEATHER',
   shopDelivery: 'MU_SHOP_DELIVERY',
   marketFee: 'MU_MARKET_FEE',
@@ -209,6 +212,7 @@ export const DEFAULTS: Config = {
   siteSocialLinks: '',
   band: true,
   ping: true,
+  serverQueue: '',
   weather: true,
   shopDelivery: false,
   marketFee: 0,

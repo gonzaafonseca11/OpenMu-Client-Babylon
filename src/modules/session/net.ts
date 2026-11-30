@@ -1,6 +1,7 @@
 import { ChangeMapServerInfoPacket } from '@/controllers/net/packets';
 import { ConnectionInfoPacket, ServerListResponsePacket } from '@versions/shared/packets/ConnectServerPackets';
 import { EventBus } from '@/core/eventBus';
+import { QueueSub, decodeQueueFrame } from '@/controllers/net/protocols';
 import {
   GameServerEnteredPacket,
   LoginResponseLoginResultEnum,
@@ -63,6 +64,13 @@ export function installNet(): void {
       // A direct login held the form while it waited for this.
       if (DirectLogin.skipsServers) Session.loginProcessing = false;
     });
+  });
+
+  // Mu Bardo: the proxy holds this socket in line for a full game server, or lets it in.
+  EventBus.on('ServerQueue', view => {
+    const msg = decodeQueueFrame(new Uint8Array(view.buffer, view.byteOffset, view.byteLength));
+    if (!msg) return;
+    Session.onServerQueue(msg.sub === QueueSub.Waiting ? { ahead: msg.ahead, etaSeconds: msg.etaSeconds } : null);
   });
 
   EventBus.on('ServerListResponse', bytes => {
