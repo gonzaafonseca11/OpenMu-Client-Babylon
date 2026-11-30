@@ -3,12 +3,17 @@
  * sense for the character before anyone pays. Applying a paid order is shopApply.ts.
  */
 
-export type ProductId = 'resets' | 'masterPoints' | 'masterReset' | 'level' | 'rename' | 'classChange' | 'kundun';
+import { findFreeSlot, type Footprint } from '../../src/modules/inventory/inventoryFit';
+
+export type ProductId = 'resets' | 'resets30' | 'resets60' | 'resets120' | 'masterPoints' | 'masterReset' | 'level' | 'rename' | 'classChange' | 'kundun';
 export type Product = { title: string; ars: number; usdt: number };
 
 export const PRODUCTS: Record<ProductId, Product> = {
   resets: { title: '10 resets', ars: 5000, usdt: 3 },
-  masterPoints: { title: '10 puntos de maestría', ars: 5000, usdt: 3 },
+  resets30: { title: '30 resets', ars: 15000, usdt: 9 },
+  resets60: { title: '60 resets', ars: 30000, usdt: 18 },
+  resets120: { title: '120 resets', ars: 60000, usdt: 36 },
+  masterPoints: { title: '200 puntos de maestría (máximo)', ars: 80000, usdt: 50 },
   masterReset: { title: 'Resetear los puntos de maestría', ars: 10000, usdt: 6 },
   level: { title: 'Subir al nivel que quieras', ars: 5000, usdt: 3 },
   rename: { title: 'Cambiar el nombre del personaje', ars: 10000, usdt: 6 },
@@ -16,8 +21,10 @@ export const PRODUCTS: Record<ProductId, Product> = {
   kundun: { title: 'Caja de Kundun +5', ars: 10000, usdt: 6 },
 };
 
-export const RESETS_PACK = 10;
-export const MASTER_PACK = 10;
+/** How many resets each reset pack adds. */
+export const RESET_PACKS: Partial<Record<ProductId, number>> = { resets: 10, resets30: 30, resets60: 60, resets120: 120 };
+/** The master points pack is the whole cap, so a character buys it once. */
+export const MASTER_PACK = 200;
 export const MASTER_CAP = 200;
 export const MAX_LEVEL = 400;
 /** Class families by class number / 4: Dark Wizard, Dark Knight, Elf, Magic Gladiator, Dark Lord, Summoner, Rage Fighter. */
@@ -40,7 +47,7 @@ export function checkOrder(product: ProductId, input: OrderInput, ch: CharacterS
     }
     case 'masterPoints':
       if (!ch.isMaster) return { error: 'Los puntos de maestría son para personajes de 3ra clase.' };
-      if (ch.masterBought + MASTER_PACK > MASTER_CAP) return { error: `Este personaje ya compró el máximo de ${MASTER_CAP} puntos de maestría.` };
+      if (ch.masterBought + MASTER_PACK > MASTER_CAP) return { error: `Este personaje ya compró los ${MASTER_CAP} puntos de maestría.` };
       return { param: '' };
     case 'masterReset':
       return ch.isMaster ? { param: '' } : { error: 'Solo los personajes de 3ra clase tienen árbol de maestría.' };
@@ -67,6 +74,19 @@ export function classTarget(classes: { number: number; isMaster: boolean }[], cu
   if (me.isMaster) return to.find(c => c.isMaster)?.number ?? null;
   const plain = to.filter(c => !c.isMaster);
   return (from.indexOf(me) === 0 ? plain[0] : plain[plain.length - 1])?.number ?? null;
+}
+
+/** Where each worn item goes in the bag (`rows` rows), in order; null when one does not fit. */
+export function planUnequip(bag: readonly Footprint[], worn: readonly Footprint[], rows: number): number[] | null {
+  const occupied = [...bag];
+  const slots: number[] = [];
+  for (const item of worn) {
+    const slot = findFreeSlot(occupied, rows, item.width, item.height);
+    if (slot < 0) return null;
+    occupied.push({ slot, width: item.width, height: item.height });
+    slots.push(slot);
+  }
+  return slots;
 }
 
 /** A class change: the new class's base stats, and every point spent above the old base freed. */

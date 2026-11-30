@@ -1,6 +1,7 @@
 import type { Sql } from 'postgres';
 import { experienceForLevel, giveItem } from './gm';
-import { classSwap, classTarget, MASTER_PACK, RESETS_PACK, type CharacterState, type ProductId } from './shop';
+import { InventoryConstants } from '../../src/core/inventoryConstants';
+import { classSwap, classTarget, MASTER_PACK, planUnequip, RESET_PACKS, type CharacterState, type ProductId } from './shop';
 
 /**
  * Puts a paid shop order on its character (site/readme.md, "Shop"). The caller has checked the
@@ -41,7 +42,7 @@ export async function applyOrder(sql: Sql, characterId: string, product: Product
   }
   return sql.begin('read write', async tx => {
     const [ch] = await tx`
-      SELECT c."Id" AS id, c."CharacterClassId" AS cls, cc."Number" AS cnum, c."LevelUpPoints" AS points, c."MasterLevelUpPoints" AS mpoints
+      SELECT c."Id" AS id, c."CharacterClassId" AS cls, cc."Number" AS cnum, c."LevelUpPoints" AS points, c."MasterLevelUpPoints" AS mpoints, c."InventoryId" AS inv
       FROM data."Character" c JOIN config."CharacterClass" cc ON cc."Id" = c."CharacterClassId" WHERE c."Id" = ${characterId} FOR UPDATE OF c`;
     if (!ch) return { error: 'El personaje ya no existe.' };
     const stat = async (designation: string) => {
@@ -63,11 +64,13 @@ export async function applyOrder(sql: Sql, characterId: string, product: Product
       return rows.reduce((n, r) => n + Number(r.level), 0);
     };
 
+    const resets = RESET_PACKS[product];
+    if (resets) {
+      await setStat('Resets', (await stat('Resets')) + resets);
+      await tx`UPDATE data."Character" SET "LevelUpPoints" = "LevelUpPoints" + ${resets * pointsPerReset} WHERE "Id" = ${characterId}`;
+      return { ok: true };
+    }
     switch (product) {
-      case 'resets':
-        await setStat('Resets', (await stat('Resets')) + RESETS_PACK);
-        await tx`UPDATE data."Character" SET "LevelUpPoints" = "LevelUpPoints" + ${RESETS_PACK * pointsPerReset} WHERE "Id" = ${characterId}`;
-        return { ok: true };
       case 'masterPoints':
         await tx`UPDATE data."Character" SET "MasterLevelUpPoints" = "MasterLevelUpPoints" + ${MASTER_PACK} WHERE "Id" = ${characterId}`;
         return { ok: true };
@@ -96,6 +99,16 @@ export async function applyOrder(sql: Sql, characterId: string, product: Product
         const targetNumber = classTarget(classes, Number(ch.cnum), Number(param));
         const target = classes.find(c => c.number === targetNumber);
         if (!target) return { error: 'No se encontró la clase nueva.' };
+        // What the old class wore goes into the bag first; without room nothing changes and it waits.
+        const items = await tx`
+          SELECT i."Id" AS id, i."ItemSlot" AS slot, d."Width" AS w, d."Height" AS h FROM data."Item" i
+          JOIN config."ItemDefinition" d ON d."Id" = i."DefinitionId"
+          WHERE i."ItemStorageId" = ${ch.inv} AND i."ItemSlot" < ${InventoryConstants.FirstStoreItemSlotIndex}`;
+        const foot = (r: (typeof items)[number]) => ({ slot: Number(r.slot), width: Number(r.w), height: Number(r.h) });
+        const worn = items.filter(r => Number(r.slot) <= InventoryConstants.LastEquippableItemSlotIndex);
+        const plan = planUnequip(items.filter(r => Number(r.slot) > InventoryConstants.LastEquippableItemSlotIndex).map(foot), worn.map(foot), InventoryConstants.InventoryRows);
+        if (!plan) return { error: `Hacé lugar en el inventario: hay que sacarle lo que tiene puesto (${worn.length} items).` };
+        for (const [i, r] of worn.entries()) await tx`UPDATE data."Item" SET "ItemSlot" = ${plan[i]} WHERE "Id" = ${r.id}`;
         const oldBase = await classBase(String(ch.cls));
         const newBase = await classBase(target.id);
         const stats: Record<string, number> = {};

@@ -316,9 +316,17 @@
       <label class="shop-char">Personaje
         <select id="shop-char"></select>
       </label>
+      <p class="error" id="shop-online" role="alert" hidden></p>
       <div class="shop-grid" id="shop-grid"></div>
       <div class="vip-box shop-pay" id="shop-pay" hidden>
         <p class="vip-status" id="shop-pay-title"></p>
+        <div id="shop-pay-vip" hidden>
+          <p>Suscripción de <b id="shop-vip-price"></b> por mes con Mercado Pago: se cobra y se renueva sola cada mes, y la podés cancelar cuando quieras desde Mi cuenta.</p>
+          <label class="vip-email">Tu e-mail de Mercado Pago (el de la cuenta con la que vas a pagar)
+            <input id="shop-vip-email" type="email" maxlength="100" autocomplete="email">
+          </label>
+          <button class="btn btn-play" type="button" id="shop-vip-go">Suscribirme</button>
+        </div>
         <div id="shop-pay-mp" hidden>
           <p>Te llevamos a Mercado Pago para pagar <b id="shop-pay-ars"></b>. Cuando se apruebe, volvés acá y llega solo.</p>
           <button class="btn btn-play" type="button" id="shop-pay-go">Ir a pagar</button>

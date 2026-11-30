@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { checkOrder, classSwap, classTarget, isCharacterName, PRODUCTS } from './shop';
+import { checkOrder, classSwap, classTarget, isCharacterName, MASTER_PACK, planUnequip, PRODUCTS, RESET_PACKS } from './shop';
 
 const CLASSES = [
   { number: 0, isMaster: false }, { number: 2, isMaster: false }, { number: 3, isMaster: true },
@@ -11,7 +11,12 @@ const ch = { level: 300, classNumber: 3, isMaster: true, masterBought: 0, family
 describe('site shop', () => {
   it('sells what the owner priced, in pesos and in USDT', () => {
     expect(PRODUCTS.resets).toMatchObject({ ars: 5000, usdt: 3 });
-    expect(PRODUCTS.masterPoints).toMatchObject({ ars: 5000, usdt: 3 });
+    expect(PRODUCTS.resets30).toMatchObject({ ars: 15000, usdt: 9 });
+    expect(PRODUCTS.resets60).toMatchObject({ ars: 30000, usdt: 18 });
+    expect(PRODUCTS.resets120).toMatchObject({ ars: 60000, usdt: 36 });
+    expect([RESET_PACKS.resets, RESET_PACKS.resets30, RESET_PACKS.resets60, RESET_PACKS.resets120]).toEqual([10, 30, 60, 120]);
+    expect(PRODUCTS.masterPoints).toMatchObject({ ars: 80000, usdt: 50 });
+    expect(MASTER_PACK).toBe(200);
     expect(PRODUCTS.masterReset).toMatchObject({ ars: 10000, usdt: 6 });
     expect(PRODUCTS.level).toMatchObject({ ars: 5000, usdt: 3 });
     expect(PRODUCTS.rename).toMatchObject({ ars: 10000, usdt: 6 });
@@ -26,9 +31,8 @@ describe('site shop', () => {
     expect(checkOrder('level', { level: 350.5 }, ch)).toHaveProperty('error');
   });
 
-  it('sells master points to third classes only, at most 200 per character', () => {
+  it('sells the 200 master points to third classes only, once per character', () => {
     expect(checkOrder('masterPoints', {}, ch)).toEqual({ param: '' });
-    expect(checkOrder('masterPoints', {}, { ...ch, masterBought: 190 })).toEqual({ param: '' });
     expect(checkOrder('masterPoints', {}, { ...ch, masterBought: 200 })).toHaveProperty('error');
     expect(checkOrder('masterPoints', {}, { ...ch, isMaster: false })).toHaveProperty('error');
     expect(checkOrder('masterReset', {}, { ...ch, isMaster: false })).toHaveProperty('error');
@@ -58,6 +62,15 @@ describe('site shop', () => {
     expect(classTarget(CLASSES, 7, 3)).toBe(13);
     expect(classTarget(CLASSES, 13, 0)).toBe(3);
     expect(classTarget(CLASSES, 12, 0)).toBe(0);
+  });
+
+  it('a class change takes the worn items off into free bag squares, or says there is no room', () => {
+    // The bag starts at slot 12, 8 squares a row; a 2x3 armor and a 1x1 ring are worn, a 2x2 item sits in the corner.
+    const bag = [{ slot: 12, width: 2, height: 2 }];
+    expect(planUnequip(bag, [{ slot: 3, width: 2, height: 3 }, { slot: 10, width: 1, height: 1 }], 8)).toEqual([14, 16]);
+    const full = Array.from({ length: 64 }, (_, i) => ({ slot: 12 + i, width: 1, height: 1 }));
+    expect(planUnequip(full, [{ slot: 10, width: 1, height: 1 }], 8)).toBeNull();
+    expect(planUnequip(bag, [], 8)).toEqual([]);
   });
 
   it('a class change sets the new base stats and frees every point spent', () => {

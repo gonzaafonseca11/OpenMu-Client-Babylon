@@ -17,7 +17,9 @@ describe('website', () => {
     expect(sqlText).not.toMatch(/GRANT ALL/);
     expect(sqlText).toContain('GRANT INSERT ON data."Item", data."ItemOptionLink", data."SkillEntry", data."ItemItemOfItemSet", data."StatAttribute" TO mu_site;');
     expect(sqlText).toContain('GRANT UPDATE ("Value") ON data."StatAttribute" TO mu_site;');
-    expect(sqlText.match(/GRANT (INSERT|UPDATE)[^;]*;/g)).toHaveLength(8);
+    expect(sqlText.match(/GRANT (INSERT|UPDATE)[^;]*;/g)).toHaveLength(9);
+    // A class change takes the worn items off into the bag: only where an item sits.
+    expect(sqlText).toContain('GRANT UPDATE ("ItemSlot") ON data."Item" TO mu_site;');
     // The GM panel lifts a character ban: the status, and the reason row.
     expect(sqlText).toContain('GRANT UPDATE ("CharacterStatus") ON data."Character" TO mu_site;');
     expect(sqlText).toContain('GRANT SELECT, DELETE ON mu_plugins.character_ban TO mu_site;');

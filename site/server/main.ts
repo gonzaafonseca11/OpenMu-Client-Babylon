@@ -474,9 +474,10 @@ async function shopView(req: Request): Promise<Response> {
   const account = await sessionAccount(req);
   if (!account) return notLoggedIn();
   const characters = await accountCharacters(sql, account.id);
+  const inGame = new Set(((OPENMU_API_URL ? await onlinePlayers(OPENMU_API_URL) : null) ?? []).map(n => n.toLowerCase()));
   const extra = await Promise.all(characters.map(async c => {
     const found = await shopCharacter(sql, account.id, c.name);
-    return { name: c.name, class: c.class, level: c.level, isMaster: found?.state.isMaster ?? false, family: found?.state.family ?? 0,
+    return { name: c.name, class: c.class, level: c.level, online: inGame.has(c.name.toLowerCase()), isMaster: found?.state.isMaster ?? false, family: found?.state.family ?? 0,
       masterBought: found ? shopOrders.paidCount(found.id, 'masterPoints') * MASTER_PACK : 0 };
   }));
   const orders = shopOrders.mine(account.id).map(o => ({ id: o.id, product: o.product, param: o.param, character: o.character, paidAt: o.paidAt, appliedAt: o.appliedAt, note: o.note }));
@@ -496,6 +497,9 @@ async function shopOrder(req: Request): Promise<Response> {
   if (method === 'usdt' && !USDT.address) return json({ error: 'El pago con USDT no está activado.' }, 503);
   const ch = await shopCharacter(sql, account.id, String(body?.character ?? ''));
   if (!ch) return json({ error: 'Elegí uno de tus personajes.' }, 400);
+  // In the game OpenMU would overwrite the change, so the player logs out before paying.
+  const online = OPENMU_API_URL ? await onlinePlayers(OPENMU_API_URL) : null;
+  if (online?.some(n => n.toLowerCase() === ch.name.toLowerCase())) return json({ error: `${ch.name} está conectado. Desconectalo del juego y después comprá.` }, 409);
   ch.state.masterBought = shopOrders.paidCount(ch.id, 'masterPoints') * MASTER_PACK;
   const checked = checkOrder(product, { level: body?.level, name: body?.name, family: body?.family }, ch.state);
   if ('error' in checked) return json(checked, 400);

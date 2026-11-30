@@ -39,6 +39,7 @@ export function siteRoleSql(c: Config): string {
     `GRANT UPDATE ("Level") ON data."SkillEntry" TO ${role};`,
     // The shop (site/server/shopApply.ts): a new name; a class change or master reset drops skills and a stat the new class lacks.
     `GRANT UPDATE ("Name") ON data."Character" TO ${role};`,
+    `GRANT UPDATE ("ItemSlot") ON data."Item" TO ${role};`,
     `GRANT DELETE ON data."SkillEntry", data."StatAttribute" TO ${role};`,
     // Account recovery (site/server/recovery.ts): a new password behind a mailed link, and the player's own e-mail.
     `GRANT UPDATE ("PasswordHash", "EMail") ON data."Account" TO ${role};`,
