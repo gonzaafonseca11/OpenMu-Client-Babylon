@@ -199,6 +199,11 @@ everything the stack reads is rendered from `mu.env`, so `mu config` can change 
   window shows, as `mixId=rate` separated by `,` (like `39=60`, 3rd wings stage 2). Raise the same
   crafting's `MaximumSuccessPercent` in OpenMU, or the window promises a rate the server never rolls.
 
+  `npcPrices` (`MU_NPC_PRICES` in `mu.env`, default none) is what the world's merchants charge for an
+  item, as `group/number=zen` separated by `,` (like `13/66=1000000`, the Invitation to Santa Village).
+  Give the item the same price in OpenMU (an `ItemPriceDefinition`), or the window shows one price and the
+  server charges another.
+
   `optionDefaults` (`MU_OPTION_DEFAULTS` in `mu.env`, default none) is what a player's browser
   starts on, as `option=value` separated by `,`: `fidelity` 0-2 (the improvements: Classic, Enhanced,
   Ultra), `lightingQuality` and `materialQuality` 0-2 (the graphics tiers, Classic first) and

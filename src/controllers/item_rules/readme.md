@@ -75,6 +75,8 @@ the table would import itself.
   `IsSellingBan` / `IsRepairBan` (ZzzInventory.cpp:7812/7887). The server has the final say on prices. A sale
   loses the repair share of anything but `ItemValue`'s `goto EXIT_CALCULATE` items (`keepsSellPrice`), and
   `IsRepairBan` is its own list: no item kind is guessed from durability.
+- A world may set an item's merchant price (`setNpcPrices`, from `server.json` `npcPrices`, ours): it replaces
+  `ItemValue` for that item (a sale pays a third); every other item keeps the classic formula.
 - Strength requirements follow OpenMU (four per option level), not the original's `Option3 * 5`.
 - `itemLevelLook.ts`: Box of Luck by level, Box of Kundun, Weapon of Archangel, Scroll of the Emperor +1 and
   Broken Sword +1 get their own name and icon (`GetItemName`, ZzzInventory.cpp:1418-1445, 1593-1609).

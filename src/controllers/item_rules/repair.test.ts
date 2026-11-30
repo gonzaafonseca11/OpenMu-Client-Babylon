@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { isRepairBanned, itemValue, repairCost } from './itemValue';
+import { isRepairBanned, itemValue, repairCost, setNpcPrices } from './itemValue';
 
 const at = (group: number, num: number, durability?: number) => ({ group, num, durability });
 
@@ -35,5 +35,19 @@ describe('the selling price of a worn item', () => {
 
   it('keeps the price of the Fenrir parts and the Wizard\'s Ring', () => {
     expect(itemValue(at(13, 20, 1), 1)).toBe(itemValue(at(13, 20, 255), 1));
+  });
+});
+
+// A world may price an item its merchants sell (server.json `npcPrices`); the classic formula stays for the rest.
+describe('a price the world sets', () => {
+  it('replaces the buy price, a third of it to sell, and goes when the world takes it back', () => {
+    const invitation = at(13, 66, 1);
+    const classic = itemValue(invitation, 0);
+    setNpcPrices({ '13/66': 1000000 });
+    expect(itemValue(invitation, 0)).toBe(1000000);
+    expect(itemValue(invitation, 1)).toBe(333300);
+    expect(itemValue(at(13, 67, 1), 0)).toBe(itemValue(at(13, 67, 1), 0));
+    setNpcPrices({});
+    expect(itemValue(invitation, 0)).toBe(classic);
   });
 });

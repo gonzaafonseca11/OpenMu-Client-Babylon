@@ -70,8 +70,18 @@ function countBits(flags: number): number {
   return n;
 }
 
+/** Prices the world sets for items its merchants sell (`server.json` `npcPrices`, by `group/number`); ours. */
+let npcPrices = new Map<string, number>();
+
+/** The world's merchant prices; an empty table brings the classic formula back for everything. */
+export function setNpcPrices(prices: Readonly<Record<string, number>>): void {
+  npcPrices = new Map(Object.entries(prices));
+}
+
 /** `ItemValue(ip, goldType)`; -1 never happens here (no pets). */
 export function itemValue(item: Item, goldType: GoldType): number {
+  const set = npcPrices.get(`${item.group}/${item.num}`);
+  if (set !== undefined) return roundGold(goldType === 1 ? idiv(set, 3) : set);
   const def = itemDef(item.group, item.num);
   if (!def) return 0;
 

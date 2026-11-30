@@ -57,6 +57,7 @@ describe('parseServerManifest', () => {
       warps: [],
       dialogPages: {},
       mixMaxRates: {},
+      npcPrices: {},
       optionDefaults: {},
     });
     expect(parseServerManifest({ version: 1, settings: { retryLoginWhenConnected: true } })?.settings).toEqual({
@@ -86,6 +87,12 @@ describe('parseServerManifest', () => {
     const mixMaxRates = { '39': 60, '300': 50, '7': 0, '8': 101, '9': 2.5, x: 10, '10': '20' };
     expect(parseServerManifest({ version: 1, settings: {}, mixMaxRates })?.mixMaxRates).toEqual({ 39: 60 });
     expect(parseServerManifest({ version: 1, settings: {}, mixMaxRates: 'nope' })?.mixMaxRates).toEqual({});
+  });
+
+  it('reads the merchant prices, keeping only a group/number with a whole price of 1 to 2,000,000,000', () => {
+    const npcPrices = { '13/66': 1000000, '14/13': 0, '13/67': 2.5, '13/68': 3000000000, '16/1': 5, '13/600': 5, x: 10, '13/69': '20' };
+    expect(parseServerManifest({ version: 1, settings: {}, npcPrices })?.npcPrices).toEqual({ '13/66': 1000000 });
+    expect(parseServerManifest({ version: 1, settings: {}, npcPrices: 'nope' })?.npcPrices).toEqual({});
   });
 
   it('reads dialog page texts, keeping only pages 0-199 with a short text', () => {
@@ -189,6 +196,7 @@ describe('parseServerManifest', () => {
       warps: [],
       dialogPages: {},
       mixMaxRates: {},
+      npcPrices: {},
       optionDefaults: {},
     });
   });

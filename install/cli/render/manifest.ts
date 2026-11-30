@@ -70,6 +70,17 @@ export function manifestDialogPages(c: Config): Record<number, string> {
   );
 }
 
+/** `npcPrices` as `server.json` prices by item: `group/number=zen` per entry, a group past 15, a number past 511 or a price outside 1-2,000,000,000 left out. */
+export function manifestNpcPrices(c: Config): Record<string, number> {
+  return Object.fromEntries(
+    c.npcPrices.split(",").flatMap(spec => {
+      const m = /^\s*(\d{1,2})\/(\d{1,3})\s*=\s*(\d{1,10})\s*$/.exec(spec);
+      const price = m ? Number(m[3]) : 0;
+      return m && Number(m[1]) < 16 && Number(m[2]) < 512 && price >= 1 && price <= 2_000_000_000 ? [[`${Number(m[1])}/${Number(m[2])}`, price]] : [];
+    })
+  );
+}
+
 /** `mixMaxRates` as `server.json` caps by mix id: `mixId=rate` per entry, an id past 255 or a rate outside 1-100 left out. */
 export function manifestMixMaxRates(c: Config): Record<number, number> {
   return Object.fromEntries(
@@ -131,6 +142,8 @@ export function serverManifest(c: Config, modules: readonly ModuleEntry[] = []):
     dialogPages: manifestDialogPages(c),
     // Chaos machine caps the world raised in OpenMU, so the window shows the rate the server rolls.
     mixMaxRates: manifestMixMaxRates(c),
+    // Prices the world set for items its merchants sell, so the shop window shows what OpenMU charges.
+    npcPrices: manifestNpcPrices(c),
     // What a player's browser starts on (light machines: Classic, 30 FPS), taken once; their own picks stay.
     optionDefaults: manifestOptionDefaults(c),
   };

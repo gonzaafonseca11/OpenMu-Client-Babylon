@@ -96,6 +96,8 @@ export type Config = {
   dialogPages: string;
   /** Chaos machine success caps raised past the original, `mixId=rate` separated by `,` (`server.json` `mixMaxRates`). */
   mixMaxRates: string;
+  /** Prices the world set for items its merchants sell, `group/number=zen` separated by `,` (`server.json` `npcPrices`); the OpenMU price is set apart. */
+  npcPrices: string;
   /** Starting options for new players, `option=value` separated by `,`: `fidelity`, `lightingQuality`, `materialQuality` 0-2, `fpsLimit` step 0-6 (`server.json` `optionDefaults`). */
   optionDefaults: string;
   /** The owner's ed25519 public key (base64url) baked into the client: modules it signed run in the page. Empty: none. */
@@ -165,6 +167,7 @@ const KEYS: Record<keyof Config, string> = {
   extraWarps: 'MU_EXTRA_WARPS',
   dialogPages: 'MU_DIALOG_PAGES',
   mixMaxRates: 'MU_MIX_MAX_RATES',
+  npcPrices: 'MU_NPC_PRICES',
   optionDefaults: 'MU_OPTION_DEFAULTS',
   moduleSigningKey: 'MU_MODULE_SIGNING_KEY',
   mail: 'MU_MAIL',
@@ -230,6 +233,7 @@ export const DEFAULTS: Config = {
   extraWarps: '',
   dialogPages: '',
   mixMaxRates: '',
+  npcPrices: '',
   optionDefaults: '',
   moduleSigningKey: '',
   mail: false,

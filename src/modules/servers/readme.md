@@ -179,6 +179,9 @@ connect server's own list (`Servers.serverList`) is filled by `session/net.ts`.
 - `mixMaxRates` maps a chaos mix id (`m_iMixID`, the OpenMU crafting number, 0-255) to a success cap of 1-100
   the world raised in OpenMU (`MaximumSuccessPercent`), so the window shows the rate the server rolls
   (`serverMixMaxRates`, read by `economy.ts` `mixCheck`). Anything else is left out; missing means `Mix.bmd`'s cap.
+- `npcPrices` maps an item, `group/number` (group 0-15, number 0-511), to the whole zen price of 1 to 2,000,000,000 the
+  world's merchants charge for it (an `ItemPriceDefinition` in OpenMU), so the shop window shows it (`setNpcPrices`,
+  read by `item_rules/itemValue.ts`; a sale pays a third). Anything else is left out; missing means `ItemValue`.
 - `optionDefaults` is what a player's browser starts on: `fidelity`, `lightingQuality` and `materialQuality` 0-2, `fpsLimit` 0-6 and
   `lootZen` 0-13 (whole numbers), and the Loot page's switches (`lootFilter`, `dropTooltips`, `lootJewels`, `lootExcellent`,
   `lootAncient`, `lootHighLevel`, `lootOther`, and the MU Helper's `helperItemFilters`, true or false); anything else is left out. Once the fetch answers, `offerOptionDefaults`

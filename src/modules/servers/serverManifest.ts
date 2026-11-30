@@ -5,6 +5,7 @@ import { setServerModulesOff } from '../module';
 import { MODULE_ID as STREAMED_ID } from '../_api/contract';
 import { setWorldEnglishItemNames, setWorldEnglishSkillNames } from '../../controllers/assets/mu';
 import { offerOptionDefaults, type OptionDefaults } from '../../controllers/settings';
+import { setNpcPrices } from '../../controllers/item_rules';
 
 /**
  * A world's `server.json`: what the server decides for every player on it. Fetched when the world
@@ -94,12 +95,14 @@ type ServerManifest = {
   readonly dialogPages: Readonly<Record<number, string>>;
   /** Chaos machine success caps the world raises, by mix id (`m_iMixID`, the OpenMU crafting number): 1-100. */
   readonly mixMaxRates: Readonly<Record<number, number>>;
+  /** What the world's merchants charge for an item, by `group/number`, in zen (ours): the shop window shows it. */
+  readonly npcPrices: Readonly<Record<string, number>>;
   /** Starting options for this world's players (light machines: Classic, 30 FPS), taken once per browser. */
   readonly optionDefaults: OptionDefaults;
 };
 
 /** What a manifest puts in force for its world. */
-type InForce = Pick<ServerManifest, 'settings' | 'loginTokens' | 'warps' | 'dialogPages' | 'mixMaxRates'>;
+type InForce = Pick<ServerManifest, 'settings' | 'loginTokens' | 'warps' | 'dialogPages' | 'mixMaxRates' | 'npcPrices'>;
 
 const SERVER_MANIFEST_VERSION = 1;
 
@@ -121,7 +124,7 @@ export const ORIGINAL_SETTINGS: ServerSettings = {
   lorenciaRing: false,
 };
 
-const ORIGINAL: InForce = { settings: ORIGINAL_SETTINGS, loginTokens: false, warps: [], dialogPages: {}, mixMaxRates: {} };
+const ORIGINAL: InForce = { settings: ORIGINAL_SETTINGS, loginTokens: false, warps: [], dialogPages: {}, mixMaxRates: {}, npcPrices: {} };
 
 const MODULE_ID = /^[a-z][a-z0-9_]{0,31}$/;
 const MAX_MODULES_OFF = 64;
@@ -222,6 +225,17 @@ function parseMixMaxRates(raw: unknown): Record<number, number> {
   return rates;
 }
 
+/** `npcPrices`: `group/number` (group 0-15, number 0-511) to a whole price of 1 to 2,000,000,000 zen; anything else is left out. */
+function parseNpcPrices(raw: unknown): Record<string, number> {
+  if (!isObject(raw)) return {};
+  const prices: Record<string, number> = {};
+  for (const [key, price] of Object.entries(raw)) {
+    const m = /^(\d{1,2})\/(\d{1,3})$/.exec(key);
+    if (m && Number(m[1]) < 16 && Number(m[2]) < 512 && typeof price === 'number' && Number.isInteger(price) && price >= 1 && price <= 2_000_000_000) prices[key] = price;
+  }
+  return prices;
+}
+
 /** `optionDefaults`: Fidelity 0-2, the FPS cap step 0-6 (`FPS_LIMIT_STEPS`) and the lighting / material tiers 0-2, whole numbers; anything else is left out. */
 const OPTION_DEFAULT_RANGES = { fidelity: 2, fpsLimit: 6, lightingQuality: 2, materialQuality: 2, lootZen: 13 } as const;
 /** The loot page's switches (ours): true or false. */
@@ -296,13 +310,14 @@ export function parseServerManifest(raw: unknown): ServerManifest | null {
     warps: parseWarps(raw.warps),
     dialogPages: parseDialogPages(raw.dialogPages),
     mixMaxRates: parseMixMaxRates(raw.mixMaxRates),
+    npcPrices: parseNpcPrices(raw.npcPrices),
     optionDefaults: parseOptionDefaults(raw.optionDefaults),
   };
 }
 
 const inForce = (manifest: ServerManifest | null): InForce =>
   manifest
-    ? { settings: manifest.settings, loginTokens: manifest.loginTokens, warps: manifest.warps, dialogPages: manifest.dialogPages, mixMaxRates: manifest.mixMaxRates }
+    ? { settings: manifest.settings, loginTokens: manifest.loginTokens, warps: manifest.warps, dialogPages: manifest.dialogPages, mixMaxRates: manifest.mixMaxRates, npcPrices: manifest.npcPrices }
     : ORIGINAL;
 
 /** What is in force, by manifest URL. */
@@ -367,6 +382,7 @@ export async function loadServerManifest(
   if (!url) {
     setServerModulesOff([]);
     setWorldEnglishItemNames(false);
+    setNpcPrices({});
     setWorldEnglishSkillNames(false);
     for (const fn of modulesListeners) fn(profile.id, '', [], []);
     return ORIGINAL_SETTINGS;
@@ -377,12 +393,14 @@ export async function loadServerManifest(
   if (!current.has(url)) current.set(url, inForce(cached));
   setServerModulesOff(cached?.modulesOff ?? []);
   setWorldEnglishItemNames(inForce(cached).settings.englishItemNames);
+  setNpcPrices(inForce(cached).npcPrices);
   setWorldEnglishSkillNames(inForce(cached).settings.englishSkillNames);
 
   const manifest = await fetchManifest(url);
   current.set(url, inForce(manifest));
   setServerModulesOff(manifest?.modulesOff ?? []);
   setWorldEnglishItemNames(inForce(manifest).settings.englishItemNames);
+  setNpcPrices(inForce(manifest).npcPrices);
   setWorldEnglishSkillNames(inForce(manifest).settings.englishSkillNames);
   writeCache(url, manifest);
   offerOptionDefaults(manifest?.optionDefaults ?? {});
