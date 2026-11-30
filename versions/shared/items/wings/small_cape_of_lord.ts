@@ -1,0 +1,33 @@
+import { defineItem } from '@/controllers/items';
+
+// One of OpenMU's small wings: Season 6 has no model for it, so the bag draws its first wing's.
+export default defineItem({
+  Group: 12,
+  Index: 130,
+  ItemSlot: 7,
+  Skill: 0,
+  X: 2,
+  Y: 2,
+  Serial: 1,
+  Opt: 1,
+  Drop: 0,
+  ItemName: 'Small Cape of Lord',
+  Lvl: 1,
+  Def: 15,
+  Dur: 200,
+  ReqLvl: 1,
+  Ene: 0,
+  Str: 0,
+  Agi: 0,
+  Comm: 0,
+  Zen: 0,
+  'DW/SM': 0,
+  'DK/BK': 0,
+  'Elf/ME': 0,
+  MG: 0,
+  DL: 1,
+  SUM: 0,
+  RF: 0,
+  szModelFolder: 'Item/',
+  szModelName: 'DarkLordRobe.glb',
+});
