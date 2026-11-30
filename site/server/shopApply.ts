@@ -1,7 +1,7 @@
 import type { Sql, TransactionSql } from 'postgres';
 import { durabilityFor, experienceForLevel } from './gm';
 import { InventoryConstants } from '../../src/core/inventoryConstants';
-import { boxes, classSwap, classTarget, KUNDUN_PACKS, MASTER_PACK, planUnequip, RESET_PACKS, type CharacterState, type ProductId } from './shop';
+import { boxes, classSwap, classTarget, ITEM_PACKS, itemCount, MASTER_PACK, planUnequip, RESET_PACKS, type CharacterState, type ProductId } from './shop';
 
 /**
  * Puts a paid shop order on its character (site/readme.md, "Shop"). The caller has checked the
@@ -9,8 +9,6 @@ import { boxes, classSwap, classTarget, KUNDUN_PACKS, MASTER_PACK, planUnequip, 
  */
 
 const BASE_STATS = ['Base Strength', 'Base Agility', 'Base Vitality', 'Base Energy', 'Base Leadership'];
-/** Box of Kundun +5: the Box of Luck (14, 11) at level 12. */
-const KUNDUN = { group: 14, number: 11, level: 12 };
 
 /** What the shop needs to check an order for a character of this account, or null when it is not theirs. */
 export async function shopCharacter(sql: Sql, accountId: string, name: string) {
@@ -42,33 +40,37 @@ async function bagItems(q: Sql | TransactionSql, inventoryId: string) {
 }
 
 const ROOM_FOR_WORN = (n: number) => `Vaciá el inventario: no entra lo que tiene puesto (${n} items). Hacé lugar y volvé a comprar.`;
-const ROOM_FOR_BOXES = (n: number) => `Vaciá el inventario: necesita ${n} ${n === 1 ? 'lugar libre' : 'lugares libres'} para ${n === 1 ? 'la caja' : 'las cajas'}.`;
+const ROOM_FOR_ITEMS = (n: number) => `Vaciá el inventario: necesita ${n} ${n === 1 ? 'lugar libre' : 'lugares libres'} para lo que compraste.`;
 
 /** Before paying: whether what the order puts in the bag fits there now; the reason when it does not. */
 export async function shopRoom(sql: Sql, characterId: string, product: ProductId): Promise<string | null> {
-  const boxCount = KUNDUN_PACKS[product];
-  if (product !== 'classChange' && !boxCount) return null;
+  const count = itemCount(product);
+  if (product !== 'classChange' && !count) return null;
   const [ch] = await sql`SELECT "InventoryId" AS inv FROM data."Character" WHERE "Id" = ${characterId}`;
   if (!ch?.inv) return 'No se encontró el inventario del personaje.';
   const { bag, worn } = await bagItems(sql, String(ch.inv));
-  if (boxCount) return planUnequip(bag, boxes(boxCount), InventoryConstants.InventoryRows) ? null : ROOM_FOR_BOXES(boxCount);
+  if (count) return planUnequip(bag, boxes(count), InventoryConstants.InventoryRows) ? null : ROOM_FOR_ITEMS(count);
   return planUnequip(bag, worn, InventoryConstants.InventoryRows) ? null : ROOM_FOR_WORN(worn.length);
 }
 
 /** Applies the order; an error text when it cannot (it is kept and tried again later). */
 export async function applyOrder(sql: Sql, characterId: string, product: ProductId, param: string, pointsPerReset: number): Promise<{ error: string } | { ok: true }> {
-  const boxCount = KUNDUN_PACKS[product];
-  if (boxCount) {
+  const packs = ITEM_PACKS[product];
+  if (packs) {
     return sql.begin('read write', async tx => {
-      const [def] = await tx`SELECT "Id" AS id, "Durability" AS dur FROM config."ItemDefinition" WHERE "Group" = ${KUNDUN.group} AND "Number" = ${KUNDUN.number}`;
       const [ch] = await tx`SELECT "InventoryId" AS inv FROM data."Character" WHERE "Id" = ${characterId} FOR UPDATE`;
-      if (!def || !ch?.inv) return { error: 'No se encontró el personaje o la caja.' };
-      // All the boxes or none: a pack never arrives in part.
-      const slots = planUnequip((await bagItems(tx, String(ch.inv))).bag, boxes(boxCount), InventoryConstants.InventoryRows);
-      if (!slots) return { error: ROOM_FOR_BOXES(boxCount) };
-      for (const slot of slots) await tx`
-        INSERT INTO data."Item" ("Id", "ItemStorageId", "DefinitionId", "ItemSlot", "Durability", "Level", "HasSkill", "SocketCount", "StorePrice", "PetExperience")
-        VALUES (${crypto.randomUUID()}, ${ch.inv}, ${def.id}, ${slot}, ${durabilityFor(Number(def.dur), KUNDUN.level, false)}, ${KUNDUN.level}, false, 0, NULL, 0)`;
+      if (!ch?.inv) return { error: 'El personaje ya no existe.' };
+      // All of it or nothing: a pack never arrives in part.
+      const slots = planUnequip((await bagItems(tx, String(ch.inv))).bag, boxes(itemCount(product)), InventoryConstants.InventoryRows);
+      if (!slots) return { error: ROOM_FOR_ITEMS(itemCount(product)) };
+      let next = 0;
+      for (const p of packs) {
+        const [def] = await tx`SELECT "Id" AS id, "Durability" AS dur FROM config."ItemDefinition" WHERE "Group" = ${p.group} AND "Number" = ${p.number}`;
+        if (!def) throw new Error(`no item ${p.group}/${p.number}`);
+        for (let i = 0; i < p.count; i++) await tx`
+          INSERT INTO data."Item" ("Id", "ItemStorageId", "DefinitionId", "ItemSlot", "Durability", "Level", "HasSkill", "SocketCount", "StorePrice", "PetExperience")
+          VALUES (${crypto.randomUUID()}, ${ch.inv}, ${def.id}, ${slots[next++]}, ${durabilityFor(Number(def.dur), p.level, false)}, ${p.level}, false, 0, NULL, 0)`;
+      }
       return { ok: true };
     });
   }

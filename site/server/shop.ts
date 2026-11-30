@@ -6,7 +6,7 @@
 import { findFreeSlot, type Footprint } from '../../src/modules/inventory/inventoryFit';
 
 export type ProductId = 'resets' | 'resets30' | 'resets60' | 'resets120' | 'masterPoints' | 'masterReset' | 'level' | 'rename' | 'classChange'
-  | 'kundun' | 'kundun5' | 'kundun10' | 'kundun20';
+  | 'kundun' | 'kundun5' | 'kundun10' | 'kundun20' | 'jewels30' | 'jewels60' | 'jewels120';
 export type Product = { title: string; ars: number; usdt: number };
 
 export const PRODUCTS: Record<ProductId, Product> = {
@@ -23,10 +23,23 @@ export const PRODUCTS: Record<ProductId, Product> = {
   kundun5: { title: '5 Cajas de Kundun +5', ars: 50000, usdt: 30 },
   kundun10: { title: '10 Cajas de Kundun +5', ars: 100000, usdt: 60 },
   kundun20: { title: '20 Cajas de Kundun +5', ars: 200000, usdt: 120 },
+  jewels30: { title: 'Combo de joyas x30', ars: 50000, usdt: 30 },
+  jewels60: { title: 'Combo de joyas x60', ars: 100000, usdt: 60 },
+  jewels120: { title: 'Combo de joyas x120', ars: 200000, usdt: 120 },
 };
 
-/** How many Boxes of Kundun +5 each box product gives. */
-export const KUNDUN_PACKS: Partial<Record<ProductId, number>> = { kundun: 1, kundun5: 5, kundun10: 10, kundun20: 20 };
+export type ItemPack = { group: number; number: number; level: number; count: number };
+/** Box of Kundun +5: the Box of Luck (14, 11) at level 12. */
+const KUNDUN = (count: number): ItemPack[] => [{ group: 14, number: 11, level: 12, count }];
+/** Packed Bless, Soul, Chaos, Life and Creation at +2: 30 jewels each, opened at Lahap. */
+const JEWELS = (packsEach: number): ItemPack[] => [30, 31, 141, 136, 137].map(number => ({ group: 12, number, level: 2, count: packsEach }));
+/** What each item product puts in the bag; every one of these items is 1x1. */
+export const ITEM_PACKS: Partial<Record<ProductId, ItemPack[]>> = {
+  kundun: KUNDUN(1), kundun5: KUNDUN(5), kundun10: KUNDUN(10), kundun20: KUNDUN(20),
+  jewels30: JEWELS(1), jewels60: JEWELS(2), jewels120: JEWELS(4),
+};
+/** How many bag squares an item product needs (0: it puts nothing in the bag). */
+export const itemCount = (product: ProductId) => (ITEM_PACKS[product] ?? []).reduce((n, p) => n + p.count, 0);
 /** `n` boxes as bag footprints (a box is 1x1) to plan where they go. */
 export const boxes = (n: number) => Array.from({ length: n }, () => ({ slot: 0, width: 1, height: 1 }));
 

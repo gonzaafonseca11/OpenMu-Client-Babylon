@@ -318,8 +318,11 @@ async function usdtCheck() {
 
 /** The shop: the products as cards for the picked character, and the account's purchases. */
 const CLASS_FAMILIES = ['Dark Wizard', 'Dark Knight', 'Elfa', 'Magic Gladiator', 'Dark Lord', 'Summoner', 'Rage Fighter'];
-const SHOP_ORDER = ['vip', 'resets', 'resets30', 'resets60', 'resets120', 'level', 'masterPoints', 'masterReset', 'rename', 'classChange', 'kundun', 'kundun5', 'kundun10', 'kundun20'];
-const KUNDUN_BOXES = { kundun: 1, kundun5: 5, kundun10: 10, kundun20: 20 };
+const SHOP_ORDER = ['vip', 'resets', 'resets30', 'resets60', 'resets120', 'level', 'masterPoints', 'masterReset', 'rename', 'classChange',
+  'kundun', 'kundun5', 'kundun10', 'kundun20', 'jewels30', 'jewels60', 'jewels120'];
+/** Bag squares each item product needs (server/shop.ts ITEM_PACKS). */
+const ITEM_SLOTS = { kundun: 1, kundun5: 5, kundun10: 10, kundun20: 20, jewels30: 5, jewels60: 10, jewels120: 20 };
+const JEWEL_EACH = { jewels30: 30, jewels60: 60, jewels120: 120 };
 let shop = null;
 let shopPending = null;
 let shopUrl = '';
@@ -374,7 +377,8 @@ function shopCard(id, ch) {
   if (id === 'masterPoints') blocked = !ch.isMaster ? 'Solo para 3ra clase.' : ch.masterBought >= 200 ? 'Este personaje ya los compró.' : '';
   if (id === 'masterReset' && !ch.isMaster) blocked = 'Solo para 3ra clase.';
   if (id === 'classChange') card.append(el('p', { class: 'hint' }, 'Mantiene nivel, resets e items. Lo que tiene puesto pasa al inventario, así que tiene que haber lugar para todo antes de pagar. Los stats vuelven a la base y los puntos quedan libres.'));
-  if (KUNDUN_BOXES[id]) card.append(el('p', { class: 'hint' }, `Necesita ${KUNDUN_BOXES[id]} ${KUNDUN_BOXES[id] === 1 ? 'lugar libre' : 'lugares libres'} en el inventario antes de pagar.`));
+  if (JEWEL_EACH[id]) card.append(el('p', { class: 'hint' }, `${JEWEL_EACH[id]} de cada una: Bless, Soul, Chaos, Life y Creation. Llegan en paquetes de 30 que se abren con Lahap (Lorencia 130, 121).`));
+  if (ITEM_SLOTS[id]) card.append(el('p', { class: 'hint' }, `Necesita ${ITEM_SLOTS[id]} ${ITEM_SLOTS[id] === 1 ? 'lugar libre' : 'lugares libres'} en el inventario antes de pagar.`));
   if (blocked) { card.append(el('p', { class: 'hint' }, blocked)); return card; }
   if (input) card.append(input);
   const buttons = el('div', { class: 'actions' });

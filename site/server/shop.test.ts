@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { boxes, checkOrder, classSwap, classTarget, isCharacterName, KUNDUN_PACKS, MASTER_PACK, planUnequip, PRODUCTS, RESET_PACKS } from './shop';
+import { boxes, checkOrder, classSwap, classTarget, isCharacterName, ITEM_PACKS, itemCount, MASTER_PACK, planUnequip, PRODUCTS, RESET_PACKS } from './shop';
 
 const CLASSES = [
   { number: 0, isMaster: false }, { number: 2, isMaster: false }, { number: 3, isMaster: true },
@@ -19,7 +19,21 @@ describe('site shop', () => {
     expect(PRODUCTS.kundun5).toMatchObject({ ars: 50000, usdt: 30 });
     expect(PRODUCTS.kundun10).toMatchObject({ ars: 100000, usdt: 60 });
     expect(PRODUCTS.kundun20).toMatchObject({ ars: 200000, usdt: 120 });
-    expect([KUNDUN_PACKS.kundun, KUNDUN_PACKS.kundun5, KUNDUN_PACKS.kundun10, KUNDUN_PACKS.kundun20]).toEqual([1, 5, 10, 20]);
+    expect(['kundun', 'kundun5', 'kundun10', 'kundun20'].map(p => itemCount(p as never))).toEqual([1, 5, 10, 20]);
+    expect(ITEM_PACKS.kundun5).toEqual([{ group: 14, number: 11, level: 12, count: 5 }]);
+  });
+
+  it('sells the jewel combos packed: 30 of each of the five jewels is one +2 pack each', () => {
+    expect(PRODUCTS.jewels30).toMatchObject({ ars: 50000, usdt: 30 });
+    expect(PRODUCTS.jewels60).toMatchObject({ ars: 100000, usdt: 60 });
+    expect(PRODUCTS.jewels120).toMatchObject({ ars: 200000, usdt: 120 });
+    // Packed Bless, Soul, Chaos, Life and Creation at +2 (30 jewels each).
+    expect(ITEM_PACKS.jewels30).toEqual([
+      { group: 12, number: 30, level: 2, count: 1 }, { group: 12, number: 31, level: 2, count: 1 }, { group: 12, number: 141, level: 2, count: 1 },
+      { group: 12, number: 136, level: 2, count: 1 }, { group: 12, number: 137, level: 2, count: 1 },
+    ]);
+    expect([itemCount('jewels30'), itemCount('jewels60'), itemCount('jewels120')]).toEqual([5, 10, 20]);
+    expect(itemCount('resets')).toBe(0);
     expect(MASTER_PACK).toBe(200);
     expect(PRODUCTS.masterReset).toMatchObject({ ars: 10000, usdt: 6 });
     expect(PRODUCTS.level).toMatchObject({ ars: 5000, usdt: 3 });
