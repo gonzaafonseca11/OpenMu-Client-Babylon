@@ -236,15 +236,19 @@
         </div>
         <div class="vip-box" id="vip-box" hidden>
           <p class="vip-status" id="vip-status"></p>
-          <label class="vip-email" id="vip-email-label" hidden>Tu e-mail de Mercado Pago (el de la cuenta con la que vas a pagar)
-            <input id="vip-email" type="email" maxlength="100" autocomplete="email">
-          </label>
           <div class="actions">
-            <button class="btn btn-play" type="button" id="vip-subscribe" hidden>Suscribirme</button>
+            <button class="btn btn-play" type="button" id="vip-mp" hidden>Mercado Pago (Argentina)</button>
+            <button class="btn btn-play" type="button" id="vip-usdt" hidden>USDT (Internacional)</button>
             <button class="btn btn-ghost" type="button" id="vip-cancel" hidden>Cancelar renovación</button>
-            <button class="btn btn-ghost" type="button" id="vip-usdt" hidden>Pagar con USDT</button>
           </div>
-          <div class="vip-usdt" id="vip-usdt-box" hidden>
+          <div class="vip-pay" id="vip-mp-box" hidden>
+            <p>Suscripción de <b id="vip-mp-price"></b> por mes con Mercado Pago: se cobra y se renueva sola cada mes, y la podés cancelar cuando quieras.</p>
+            <label class="vip-email">Tu e-mail de Mercado Pago (el de la cuenta con la que vas a pagar)
+              <input id="vip-email" type="email" maxlength="100" autocomplete="email">
+            </label>
+            <button class="btn btn-play" type="button" id="vip-subscribe">Suscribirme</button>
+          </div>
+          <div class="vip-pay" id="vip-usdt-box" hidden>
             <p>Mandá <b>exactamente <span id="vip-usdt-amount"></span> USDT</b> por la red <b>TRON (TRC20)</b> a esta dirección:</p>
             <p><code id="vip-usdt-address"></code> <button class="btn btn-ghost" type="button" id="vip-usdt-copy">Copiar</button></p>
             <p class="hint">Los centavos identifican tu pago: si mandás otro monto, no se activa solo. Tenés hasta las <span id="vip-usdt-until"></span>. Cuando llega, el VIP se activa solo (1 mes).</p>

@@ -258,23 +258,30 @@ function showVip() {
   else if (me.vip) { text = `⭐ VIP activo hasta el ${until}. No se va a renovar.`; subscribe = 'Volver a activar la renovación'; }
   else if (me.vipRenews) { text = '⭐ Tu suscripción está activa: el VIP se enciende cuando Mercado Pago confirme el pago.'; cancel = true; }
   else {
-    const prices = [me.vipPay && price, me.vipUsdt && `${me.vipUsdt} USDT`].filter(Boolean).join(' o ');
+    const prices = [me.vipPay && `${price} (Argentina)`, me.vipUsdt && `${me.vipUsdt} USDT (internacional)`].filter(Boolean).join(' o ');
     text = `⭐ VIP: ${prices} por mes. Experiencia x999, joyas al doble y reset en nivel 350 con 600 puntos por reset.`;
     subscribe = 'Suscribirme';
   }
   if (!me.vipPay) subscribe = '';
   $('#vip-box').hidden = !me.vip && !me.vipRenews && !me.vipPay && !me.vipUsdt;
-  // USDT pays one month at a time, so it is offered whenever nothing renews by itself.
-  $('#vip-usdt').hidden = !me.vipUsdt || me.vipRenews;
-  $('#vip-usdt').textContent = me.vip ? `Sumar un mes con USDT (${me.vipUsdt} USDT)` : `Pagar con USDT (${me.vipUsdt} USDT)`;
-  $('#vip-usdt-box').hidden = true;
   $('#vip-status').textContent = text;
-  $('#vip-subscribe').hidden = !subscribe;
-  $('#vip-email-label').hidden = !subscribe;
+  // Each button opens its own panel; USDT pays one month at a time, so it shows whenever nothing renews by itself.
+  $('#vip-mp').hidden = !subscribe;
+  $('#vip-usdt').hidden = !me.vipUsdt || me.vipRenews;
+  $('#vip-mp-box').hidden = true;
+  $('#vip-usdt-box').hidden = true;
+  $('#vip-mp-price').textContent = price;
+  $('#vip-subscribe').textContent = subscribe || 'Suscribirme';
   if (subscribe && !$('#vip-email').value) $('#vip-email').value = me.email || '';
-  $('#vip-subscribe').textContent = subscribe;
   $('#vip-cancel').hidden = !cancel;
   $('#vip-pay-error').textContent = '';
+}
+
+/** "Mercado Pago (Argentina)": opens the subscription panel and closes the USDT one. */
+function mpOpen() {
+  $('#vip-pay-error').textContent = '';
+  $('#vip-usdt-box').hidden = true;
+  $('#vip-mp-box').hidden = false;
 }
 
 async function vipPay(path) {
@@ -295,6 +302,7 @@ async function usdtOrder() {
   $('#vip-usdt-address').textContent = body.address;
   $('#vip-usdt-until').textContent = new Date(body.until).toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' });
   $('#vip-usdt-ok').textContent = '';
+  $('#vip-mp-box').hidden = true;
   $('#vip-usdt-box').hidden = false;
 }
 
@@ -679,6 +687,7 @@ document.addEventListener('DOMContentLoaded', () => {
   $('#vip-form').addEventListener('submit', vipSave);
   $('#vip-subscribe').addEventListener('click', () => vipPay('/api/vip/subscribe'));
   $('#vip-cancel').addEventListener('click', () => vipPay('/api/vip/cancel'));
+  $('#vip-mp').addEventListener('click', mpOpen);
   $('#vip-usdt').addEventListener('click', usdtOrder);
   $('#vip-usdt-check').addEventListener('click', usdtCheck);
   $('#vip-usdt-copy').addEventListener('click', () => navigator.clipboard?.writeText($('#vip-usdt-address').textContent));
