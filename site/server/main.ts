@@ -16,7 +16,7 @@ import { isTown, moveCharacter } from './move';
 import { fetchTransfers, formatUsdt, isTronAddress, matchOrders, pickAmount } from './usdt';
 import { openUsdtOrders } from './usdtOrders';
 import { checkOrder, isProduct, MASTER_PACK, PRODUCTS, type ProductId } from './shop';
-import { applyOrder, nameTaken, shopCharacter } from './shopApply';
+import { applyOrder, nameTaken, shopCharacter, shopRoom } from './shopApply';
 import { openShopOrders } from './shopOrders';
 import { socialLinks } from './social';
 import { browseItems, giveItem, giveSet, itemOptions, learnAllSkills, maxMasterTree, onlinePlayers, parseBrowse, readStats, setExcellents, writeStats } from './gm';
@@ -504,6 +504,8 @@ async function shopOrder(req: Request): Promise<Response> {
   const checked = checkOrder(product, { level: body?.level, name: body?.name, family: body?.family }, ch.state);
   if ('error' in checked) return json(checked, 400);
   if (product === 'rename' && await nameTaken(sql, checked.param)) return json({ error: `El nombre "${checked.param}" ya lo usa otro personaje.` }, 400);
+  const noRoom = await shopRoom(sql, ch.id, product);
+  if (noRoom) return json({ error: noRoom }, 409);
   const p = PRODUCTS[product];
   const now = Date.now();
   const id = shopOrders.create({ accountId: account.id, characterId: ch.id, character: ch.name, product, param: checked.param, method, price: method === 'mp' ? p.ars : p.usdt }, now);

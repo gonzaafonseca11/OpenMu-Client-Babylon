@@ -318,7 +318,8 @@ async function usdtCheck() {
 
 /** The shop: the products as cards for the picked character, and the account's purchases. */
 const CLASS_FAMILIES = ['Dark Wizard', 'Dark Knight', 'Elfa', 'Magic Gladiator', 'Dark Lord', 'Summoner', 'Rage Fighter'];
-const SHOP_ORDER = ['vip', 'resets', 'resets30', 'resets60', 'resets120', 'level', 'masterPoints', 'masterReset', 'rename', 'classChange', 'kundun'];
+const SHOP_ORDER = ['vip', 'resets', 'resets30', 'resets60', 'resets120', 'level', 'masterPoints', 'masterReset', 'rename', 'classChange', 'kundun', 'kundun5', 'kundun10', 'kundun20'];
+const KUNDUN_BOXES = { kundun: 1, kundun5: 5, kundun10: 10, kundun20: 20 };
 let shop = null;
 let shopPending = null;
 let shopUrl = '';
@@ -372,7 +373,8 @@ function shopCard(id, ch) {
   if (id === 'classChange') input = el('select', {}, ...CLASS_FAMILIES.map((n, i) => el('option', { value: String(i) }, n)).filter((_, i) => i !== ch.family));
   if (id === 'masterPoints') blocked = !ch.isMaster ? 'Solo para 3ra clase.' : ch.masterBought >= 200 ? 'Este personaje ya los compró.' : '';
   if (id === 'masterReset' && !ch.isMaster) blocked = 'Solo para 3ra clase.';
-  if (id === 'classChange') card.append(el('p', { class: 'hint' }, 'Mantiene nivel, resets e items. Le sacamos lo que tiene puesto (queda en el inventario, dejá lugar), los stats vuelven a la base y los puntos quedan libres.'));
+  if (id === 'classChange') card.append(el('p', { class: 'hint' }, 'Mantiene nivel, resets e items. Lo que tiene puesto pasa al inventario, así que tiene que haber lugar para todo antes de pagar. Los stats vuelven a la base y los puntos quedan libres.'));
+  if (KUNDUN_BOXES[id]) card.append(el('p', { class: 'hint' }, `Necesita ${KUNDUN_BOXES[id]} ${KUNDUN_BOXES[id] === 1 ? 'lugar libre' : 'lugares libres'} en el inventario antes de pagar.`));
   if (blocked) { card.append(el('p', { class: 'hint' }, blocked)); return card; }
   if (input) card.append(input);
   const buttons = el('div', { class: 'actions' });

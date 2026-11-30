@@ -5,7 +5,8 @@
 
 import { findFreeSlot, type Footprint } from '../../src/modules/inventory/inventoryFit';
 
-export type ProductId = 'resets' | 'resets30' | 'resets60' | 'resets120' | 'masterPoints' | 'masterReset' | 'level' | 'rename' | 'classChange' | 'kundun';
+export type ProductId = 'resets' | 'resets30' | 'resets60' | 'resets120' | 'masterPoints' | 'masterReset' | 'level' | 'rename' | 'classChange'
+  | 'kundun' | 'kundun5' | 'kundun10' | 'kundun20';
 export type Product = { title: string; ars: number; usdt: number };
 
 export const PRODUCTS: Record<ProductId, Product> = {
@@ -19,7 +20,15 @@ export const PRODUCTS: Record<ProductId, Product> = {
   rename: { title: 'Cambiar el nombre del personaje', ars: 10000, usdt: 6 },
   classChange: { title: 'Cambiar la clase del personaje', ars: 15000, usdt: 9 },
   kundun: { title: 'Caja de Kundun +5', ars: 10000, usdt: 6 },
+  kundun5: { title: '5 Cajas de Kundun +5', ars: 50000, usdt: 30 },
+  kundun10: { title: '10 Cajas de Kundun +5', ars: 100000, usdt: 60 },
+  kundun20: { title: '20 Cajas de Kundun +5', ars: 200000, usdt: 120 },
 };
+
+/** How many Boxes of Kundun +5 each box product gives. */
+export const KUNDUN_PACKS: Partial<Record<ProductId, number>> = { kundun: 1, kundun5: 5, kundun10: 10, kundun20: 20 };
+/** `n` boxes as bag footprints (a box is 1x1) to plan where they go. */
+export const boxes = (n: number) => Array.from({ length: n }, () => ({ slot: 0, width: 1, height: 1 }));
 
 /** How many resets each reset pack adds. */
 export const RESET_PACKS: Partial<Record<ProductId, number>> = { resets: 10, resets30: 30, resets60: 60, resets120: 120 };

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { checkOrder, classSwap, classTarget, isCharacterName, MASTER_PACK, planUnequip, PRODUCTS, RESET_PACKS } from './shop';
+import { boxes, checkOrder, classSwap, classTarget, isCharacterName, KUNDUN_PACKS, MASTER_PACK, planUnequip, PRODUCTS, RESET_PACKS } from './shop';
 
 const CLASSES = [
   { number: 0, isMaster: false }, { number: 2, isMaster: false }, { number: 3, isMaster: true },
@@ -16,6 +16,10 @@ describe('site shop', () => {
     expect(PRODUCTS.resets120).toMatchObject({ ars: 60000, usdt: 36 });
     expect([RESET_PACKS.resets, RESET_PACKS.resets30, RESET_PACKS.resets60, RESET_PACKS.resets120]).toEqual([10, 30, 60, 120]);
     expect(PRODUCTS.masterPoints).toMatchObject({ ars: 80000, usdt: 50 });
+    expect(PRODUCTS.kundun5).toMatchObject({ ars: 50000, usdt: 30 });
+    expect(PRODUCTS.kundun10).toMatchObject({ ars: 100000, usdt: 60 });
+    expect(PRODUCTS.kundun20).toMatchObject({ ars: 200000, usdt: 120 });
+    expect([KUNDUN_PACKS.kundun, KUNDUN_PACKS.kundun5, KUNDUN_PACKS.kundun10, KUNDUN_PACKS.kundun20]).toEqual([1, 5, 10, 20]);
     expect(MASTER_PACK).toBe(200);
     expect(PRODUCTS.masterReset).toMatchObject({ ars: 10000, usdt: 6 });
     expect(PRODUCTS.level).toMatchObject({ ars: 5000, usdt: 3 });
@@ -71,6 +75,12 @@ describe('site shop', () => {
     const full = Array.from({ length: 64 }, (_, i) => ({ slot: 12 + i, width: 1, height: 1 }));
     expect(planUnequip(full, [{ slot: 10, width: 1, height: 1 }], 8)).toBeNull();
     expect(planUnequip(bag, [], 8)).toEqual([]);
+  });
+
+  it('a box pack needs a free square for every box', () => {
+    const almost = Array.from({ length: 60 }, (_, i) => ({ slot: 12 + i, width: 1, height: 1 }));
+    expect(planUnequip(almost, boxes(4), 8)).toEqual([72, 73, 74, 75]);
+    expect(planUnequip(almost, boxes(5), 8)).toBeNull();
   });
 
   it('a class change sets the new base stats and frees every point spent', () => {

@@ -1,7 +1,7 @@
-import type { Sql } from 'postgres';
-import { experienceForLevel, giveItem } from './gm';
+import type { Sql, TransactionSql } from 'postgres';
+import { durabilityFor, experienceForLevel } from './gm';
 import { InventoryConstants } from '../../src/core/inventoryConstants';
-import { classSwap, classTarget, MASTER_PACK, planUnequip, RESET_PACKS, type CharacterState, type ProductId } from './shop';
+import { boxes, classSwap, classTarget, KUNDUN_PACKS, MASTER_PACK, planUnequip, RESET_PACKS, type CharacterState, type ProductId } from './shop';
 
 /**
  * Puts a paid shop order on its character (site/readme.md, "Shop"). The caller has checked the
@@ -31,14 +31,46 @@ export async function nameTaken(sql: Sql, name: string): Promise<boolean> {
   return Boolean(row);
 }
 
+/** The character's items in the bag and the ones it wears, as footprints (the personal store is left out). */
+async function bagItems(q: Sql | TransactionSql, inventoryId: string) {
+  const rows = await q`
+    SELECT i."Id" AS id, i."ItemSlot" AS slot, d."Width" AS w, d."Height" AS h FROM data."Item" i
+    JOIN config."ItemDefinition" d ON d."Id" = i."DefinitionId"
+    WHERE i."ItemStorageId" = ${inventoryId} AND i."ItemSlot" < ${InventoryConstants.FirstStoreItemSlotIndex}`;
+  const items = rows.map(r => ({ id: String(r.id), slot: Number(r.slot), width: Number(r.w), height: Number(r.h) }));
+  return { bag: items.filter(i => i.slot > InventoryConstants.LastEquippableItemSlotIndex), worn: items.filter(i => i.slot <= InventoryConstants.LastEquippableItemSlotIndex) };
+}
+
+const ROOM_FOR_WORN = (n: number) => `Vaciá el inventario: no entra lo que tiene puesto (${n} items). Hacé lugar y volvé a comprar.`;
+const ROOM_FOR_BOXES = (n: number) => `Vaciá el inventario: necesita ${n} ${n === 1 ? 'lugar libre' : 'lugares libres'} para ${n === 1 ? 'la caja' : 'las cajas'}.`;
+
+/** Before paying: whether what the order puts in the bag fits there now; the reason when it does not. */
+export async function shopRoom(sql: Sql, characterId: string, product: ProductId): Promise<string | null> {
+  const boxCount = KUNDUN_PACKS[product];
+  if (product !== 'classChange' && !boxCount) return null;
+  const [ch] = await sql`SELECT "InventoryId" AS inv FROM data."Character" WHERE "Id" = ${characterId}`;
+  if (!ch?.inv) return 'No se encontró el inventario del personaje.';
+  const { bag, worn } = await bagItems(sql, String(ch.inv));
+  if (boxCount) return planUnequip(bag, boxes(boxCount), InventoryConstants.InventoryRows) ? null : ROOM_FOR_BOXES(boxCount);
+  return planUnequip(bag, worn, InventoryConstants.InventoryRows) ? null : ROOM_FOR_WORN(worn.length);
+}
+
 /** Applies the order; an error text when it cannot (it is kept and tried again later). */
 export async function applyOrder(sql: Sql, characterId: string, product: ProductId, param: string, pointsPerReset: number): Promise<{ error: string } | { ok: true }> {
-  if (product === 'kundun') {
-    const [def] = await sql`SELECT "Id" AS id FROM config."ItemDefinition" WHERE "Group" = ${KUNDUN.group} AND "Number" = ${KUNDUN.number}`;
-    const [ch] = await sql`SELECT "Name" AS name FROM data."Character" WHERE "Id" = ${characterId}`;
-    if (!def || !ch) return { error: 'No se encontró el personaje o la caja.' };
-    const given = await giveItem(sql, { character: String(ch.name), definitionId: String(def.id), level: KUNDUN.level, skill: false, options: [] });
-    return 'error' in given ? given : { ok: true };
+  const boxCount = KUNDUN_PACKS[product];
+  if (boxCount) {
+    return sql.begin('read write', async tx => {
+      const [def] = await tx`SELECT "Id" AS id, "Durability" AS dur FROM config."ItemDefinition" WHERE "Group" = ${KUNDUN.group} AND "Number" = ${KUNDUN.number}`;
+      const [ch] = await tx`SELECT "InventoryId" AS inv FROM data."Character" WHERE "Id" = ${characterId} FOR UPDATE`;
+      if (!def || !ch?.inv) return { error: 'No se encontró el personaje o la caja.' };
+      // All the boxes or none: a pack never arrives in part.
+      const slots = planUnequip((await bagItems(tx, String(ch.inv))).bag, boxes(boxCount), InventoryConstants.InventoryRows);
+      if (!slots) return { error: ROOM_FOR_BOXES(boxCount) };
+      for (const slot of slots) await tx`
+        INSERT INTO data."Item" ("Id", "ItemStorageId", "DefinitionId", "ItemSlot", "Durability", "Level", "HasSkill", "SocketCount", "StorePrice", "PetExperience")
+        VALUES (${crypto.randomUUID()}, ${ch.inv}, ${def.id}, ${slot}, ${durabilityFor(Number(def.dur), KUNDUN.level, false)}, ${KUNDUN.level}, false, 0, NULL, 0)`;
+      return { ok: true };
+    });
   }
   return sql.begin('read write', async tx => {
     const [ch] = await tx`
@@ -100,14 +132,9 @@ export async function applyOrder(sql: Sql, characterId: string, product: Product
         const target = classes.find(c => c.number === targetNumber);
         if (!target) return { error: 'No se encontró la clase nueva.' };
         // What the old class wore goes into the bag first; without room nothing changes and it waits.
-        const items = await tx`
-          SELECT i."Id" AS id, i."ItemSlot" AS slot, d."Width" AS w, d."Height" AS h FROM data."Item" i
-          JOIN config."ItemDefinition" d ON d."Id" = i."DefinitionId"
-          WHERE i."ItemStorageId" = ${ch.inv} AND i."ItemSlot" < ${InventoryConstants.FirstStoreItemSlotIndex}`;
-        const foot = (r: (typeof items)[number]) => ({ slot: Number(r.slot), width: Number(r.w), height: Number(r.h) });
-        const worn = items.filter(r => Number(r.slot) <= InventoryConstants.LastEquippableItemSlotIndex);
-        const plan = planUnequip(items.filter(r => Number(r.slot) > InventoryConstants.LastEquippableItemSlotIndex).map(foot), worn.map(foot), InventoryConstants.InventoryRows);
-        if (!plan) return { error: `Hacé lugar en el inventario: hay que sacarle lo que tiene puesto (${worn.length} items).` };
+        const { bag, worn } = await bagItems(tx, String(ch.inv));
+        const plan = planUnequip(bag, worn, InventoryConstants.InventoryRows);
+        if (!plan) return { error: ROOM_FOR_WORN(worn.length) };
         for (const [i, r] of worn.entries()) await tx`UPDATE data."Item" SET "ItemSlot" = ${plan[i]} WHERE "Id" = ${r.id}`;
         const oldBase = await classBase(String(ch.cls));
         const newBase = await classBase(target.id);
