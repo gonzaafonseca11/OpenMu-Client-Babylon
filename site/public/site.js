@@ -243,7 +243,7 @@ function characterCard(c) {
 /** What the header and home show for who is logged in: the account tab's name and the GM tab. */
 function applySession() {
   $('#account-tab').textContent = me ? 'Mi cuenta' : 'Iniciar sesión';
-  $('#vip-btn').hidden = !me || (!me.vipPay && !me.vip);
+  $('#vip-btn').hidden = !me || (!me.vipPay && !me.vipUsdt && !me.vip);
   $('#gm-tab').hidden = !me?.moderator;
 }
 
@@ -257,9 +257,17 @@ function showVip() {
   if (me.vip && me.vipRenews) { text = `⭐ VIP activo. Se renueva solo el ${until} (${price}).`; cancel = true; }
   else if (me.vip) { text = `⭐ VIP activo hasta el ${until}. No se va a renovar.`; subscribe = 'Volver a activar la renovación'; }
   else if (me.vipRenews) { text = '⭐ Tu suscripción está activa: el VIP se enciende cuando Mercado Pago confirme el pago.'; cancel = true; }
-  else { text = `⭐ VIP: ${price} por mes. Experiencia x999, joyas al doble y reset en nivel 350 con 600 puntos por reset.`; subscribe = 'Suscribirme'; }
+  else {
+    const prices = [me.vipPay && price, me.vipUsdt && `${me.vipUsdt} USDT`].filter(Boolean).join(' o ');
+    text = `⭐ VIP: ${prices} por mes. Experiencia x999, joyas al doble y reset en nivel 350 con 600 puntos por reset.`;
+    subscribe = 'Suscribirme';
+  }
   if (!me.vipPay) subscribe = '';
-  $('#vip-box').hidden = !me.vip && !me.vipRenews && !me.vipPay;
+  $('#vip-box').hidden = !me.vip && !me.vipRenews && !me.vipPay && !me.vipUsdt;
+  // USDT pays one month at a time, so it is offered whenever nothing renews by itself.
+  $('#vip-usdt').hidden = !me.vipUsdt || me.vipRenews;
+  $('#vip-usdt').textContent = me.vip ? `Sumar un mes con USDT (${me.vipUsdt} USDT)` : `Pagar con USDT (${me.vipUsdt} USDT)`;
+  $('#vip-usdt-box').hidden = true;
   $('#vip-status').textContent = text;
   $('#vip-subscribe').hidden = !subscribe;
   $('#vip-email-label').hidden = !subscribe;
@@ -276,6 +284,27 @@ async function vipPay(path) {
   if (!ok) { $('#vip-pay-error').textContent = body.error || 'No se pudo.'; return; }
   if (body.url) { location.href = body.url; return; }
   showAccount();
+}
+
+/** "Pagar con USDT": shows this account's own amount and the address to send it to. */
+async function usdtOrder() {
+  $('#vip-pay-error').textContent = '';
+  const { ok, body } = await post('/api/vip/usdt/order', {});
+  if (!ok) { $('#vip-pay-error').textContent = body.error || 'No se pudo.'; return; }
+  $('#vip-usdt-amount').textContent = body.amount;
+  $('#vip-usdt-address').textContent = body.address;
+  $('#vip-usdt-until').textContent = new Date(body.until).toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' });
+  $('#vip-usdt-ok').textContent = '';
+  $('#vip-usdt-box').hidden = false;
+}
+
+async function usdtCheck() {
+  $('#vip-pay-error').textContent = '';
+  $('#vip-usdt-ok').textContent = 'Buscando tu pago en la red TRON...';
+  const { ok, body } = await post('/api/vip/usdt/check', {});
+  if (!ok) { $('#vip-usdt-ok').textContent = ''; $('#vip-pay-error').textContent = body.error || 'No se pudo.'; return; }
+  if (body.paid) { showAccount(); return; }
+  $('#vip-usdt-ok').textContent = 'Todavía no llegó. Puede tardar unos minutos; cuando llegue se activa solo, aunque cierres la página.';
 }
 
 async function showAccount() {
@@ -650,6 +679,9 @@ document.addEventListener('DOMContentLoaded', () => {
   $('#vip-form').addEventListener('submit', vipSave);
   $('#vip-subscribe').addEventListener('click', () => vipPay('/api/vip/subscribe'));
   $('#vip-cancel').addEventListener('click', () => vipPay('/api/vip/cancel'));
+  $('#vip-usdt').addEventListener('click', usdtOrder);
+  $('#vip-usdt-check').addEventListener('click', usdtCheck);
+  $('#vip-usdt-copy').addEventListener('click', () => navigator.clipboard?.writeText($('#vip-usdt-address').textContent));
   $('#stats-find').addEventListener('submit', statsLoad);
   $('#stats-form').addEventListener('submit', statsSave);
   $('#stats-skills').addEventListener('click', async e => {

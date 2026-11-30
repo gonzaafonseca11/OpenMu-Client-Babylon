@@ -13,6 +13,8 @@ import { isEmail } from '../../src/modules/servers/registerRules';
 import { vipAddPaidMonth, vipEndingSoon, vipGrant, vipList, vipMarkReminded, vipOf, vipRecord, vipReminderMail, vipSetSubscription } from './vip';
 import { cancelSubscription, createSubscription, getAuthorizedPayment, getSubscription, paymentApproved, paymentPending, signatureValid, type MpConfig } from './mp';
 import { isTown, moveCharacter } from './move';
+import { fetchTransfers, formatUsdt, isTronAddress, matchOrders, pickAmount } from './usdt';
+import { openUsdtOrders } from './usdtOrders';
 import { socialLinks } from './social';
 import { browseItems, giveItem, giveSet, itemOptions, learnAllSkills, maxMasterTree, onlinePlayers, parseBrowse, readStats, setExcellents, writeStats } from './gm';
 import { accountOfBanned, bannedCharacters, unbanBlocker, unbanCharacter } from './bans';
@@ -47,7 +49,13 @@ const MP: MpConfig = {
   price: Number(process.env.VIP_PRICE || 5000),
   siteUrl: SITE_URL,
 };
-const SITE_DB_PATH = process.env.SITE_DB_PATH || join(import.meta.dir, '..', '.data', 'site.sqlite');
+/** VIP paid in USDT on TRON (usdt.ts); off while the address is empty. Price in USDT a month. */
+const USDT = { address: process.env.USDT_ADDRESS || '', price: Number(process.env.USDT_PRICE || 5) };
+if (USDT.address && !isTronAddress(USDT.address)) throw new Error(`USDT_ADDRESS is not a TRON address: ${USDT.address}`);
+/** An order is shown to pay for an hour; a late payment still counts for a day. */
+const USDT_ORDER_SHOW_MS = 60 * 60_000;
+const USDT_ORDER_KEEP_MS = 24 * 60 * 60_000;
+const SITE_DB_PATH =process.env.SITE_DB_PATH || join(import.meta.dir, '..', '.data', 'site.sqlite');
 
 /** Login attempts per network in ten minutes: enough for typos, too few to guess passwords. */
 const LOGIN_LIMIT = Number(process.env.LOGIN_LIMIT || 10);
@@ -57,6 +65,7 @@ const RANKING_TTL_MS = 60 * 1000;
 
 const sql = postgres(DATABASE_URL, { max: 4, idle_timeout: 60 });
 const community = openCommunity(SITE_DB_PATH);
+const usdtOrders = openUsdtOrders(community.database);
 const monthly = openMonthly(community.database, {
   resetsNow: () => resetsNow(sql),
   pk: (since, until) => pkRanking(sql, since, until),
@@ -405,6 +414,53 @@ async function vipCancel(req: Request): Promise<Response> {
   }
 }
 
+/** Pays every open USDT order that TronGrid shows a transfer for (usdt.ts); asks TronGrid at most every 15 s. */
+let usdtAskedAt = 0;
+async function usdtSettle(): Promise<void> {
+  const now = Date.now();
+  if (!USDT.address || now - usdtAskedAt < 15_000) return;
+  const open = usdtOrders.open(now - USDT_ORDER_KEEP_MS);
+  if (!open.length) return;
+  usdtAskedAt = now;
+  const transfers = await fetchTransfers(USDT.address, Math.min(...open.map(o => o.createdAt)));
+  for (const { orderId, txid } of matchOrders(open, transfers, USDT.address, usdtOrders.usedTxids())) {
+    const order = open.find(o => o.id === orderId)!;
+    const until = await vipAddPaidMonth(sql, order.accountId, `usdt-${txid}`);
+    usdtOrders.markPaid(orderId, txid, now);
+    process.stdout.write(`vip usdt paid ${order.accountId} ${formatUsdt(order.micro)} ${txid} until ${until?.toISOString() ?? 'repeat'}\n`);
+  }
+}
+setInterval(() => usdtSettle().catch(err => console.error('site usdt check failed:', err)), 2 * 60_000).unref();
+
+/** "Pagar con USDT": the account's order (its own amount) and where to send it. */
+async function usdtOrder(req: Request): Promise<Response> {
+  const account = await sessionAccount(req);
+  if (!account) return notLoggedIn();
+  if (!USDT.address) return json({ error: 'El pago con USDT no está activado.' }, 503);
+  const now = Date.now();
+  let order = usdtOrders.current(account.id, now - USDT_ORDER_SHOW_MS);
+  if (!order) {
+    const micro = pickAmount(USDT.price, new Set(usdtOrders.open(now - USDT_ORDER_KEEP_MS).map(o => o.micro)));
+    if (micro === null) return json({ error: 'Hay muchos pagos en curso. Probá de nuevo en un rato.' }, 503);
+    order = usdtOrders.create(account.id, micro, now);
+  }
+  return json({ address: USDT.address, amount: formatUsdt(order.micro), until: order.createdAt + USDT_ORDER_SHOW_MS });
+}
+
+/** "Ya pagué": looks on TronGrid now and says whether the account's order is paid. */
+async function usdtCheck(req: Request): Promise<Response> {
+  const account = await sessionAccount(req);
+  if (!account) return notLoggedIn();
+  try {
+    await usdtSettle();
+  } catch (err) {
+    process.stderr.write(`vip usdt check ${account.login} failed: ${err}\n`);
+    return json({ error: 'No se pudo revisar la red TRON. Probá de nuevo en un rato.' }, 502);
+  }
+  const open = usdtOrders.current(account.id, Date.now() - USDT_ORDER_KEEP_MS);
+  return json({ paid: !open, vip: await vipOf(sql, account.id) });
+}
+
 /** Mercado Pago's notifications: a subscription changed, or a monthly charge happened. Signed (mp.ts). */
 async function mpWebhook(req: Request, url: URL): Promise<Response> {
   const body = await readJson(req);
@@ -542,7 +598,7 @@ Sitemap: ${SITE_URL}/sitemap.xml
       if (req.method === 'GET' && path === '/api/me') {
         const account = await sessionAccount(req);
         if (!account) return json({ error: 'No iniciaste sesión.' }, 401);
-        return json({ login: account.login, email: await accountEmail(sql, account.id), vip: await vipOf(sql, account.id), vipRenews: (await vipRecord(sql, account.id)).autoRenew, vipPrice: MP.price, vipPay: Boolean(MP.token), moderator: account.moderator, chatBanned: account.chatBanned, characters: await accountCharacters(sql, account.id) });
+        return json({ login: account.login, email: await accountEmail(sql, account.id), vip: await vipOf(sql, account.id), vipRenews: (await vipRecord(sql, account.id)).autoRenew, vipPrice: MP.price, vipPay: Boolean(MP.token), vipUsdt: USDT.address ? USDT.price : 0, moderator: account.moderator, chatBanned: account.chatBanned, characters: await accountCharacters(sql, account.id) });
       }
       if (req.method === 'GET' && path === '/api/reset') {
         const id = recovery.peek(url.searchParams.get('token') ?? '');
@@ -574,6 +630,8 @@ Sitemap: ${SITE_URL}/sitemap.xml
         if (path === '/api/mp/webhook') return await mpWebhook(req, url);
         if (path === '/api/vip/subscribe') return await vipSubscribe(req);
         if (path === '/api/vip/cancel') return await vipCancel(req);
+        if (path === '/api/vip/usdt/order') return await usdtOrder(req);
+        if (path === '/api/vip/usdt/check') return await usdtCheck(req);
         if (path === '/api/account/email' || path === '/api/account/password') {
           if (logins.hammering(bucketFor(clientIp(req, server)))) return json({ error: 'Demasiados intentos. Esperá unos minutos.' }, 429);
           return await (path === '/api/account/email' ? setEmail(req) : setPassword(req));

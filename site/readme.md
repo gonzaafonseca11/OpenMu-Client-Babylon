@@ -13,7 +13,7 @@ logged-in players (Game Masters delete lines).
   (the 15 best; `-month` for this month, the 7 best), `GET /api/ranking/guilds` and `/api/ranking/guilds-month`
   (15 and 7 guilds by guild wars won, then by their players' resets; the month lists only guilds that won a war
   in it; wars come from OpenMU's `GuildWarLogPlugIn`, `mu_plugins.guild_war`), all cached a minute,
-  `POST /api/login`, `POST /api/logout`, `GET /api/me`.
+  `POST /api/login`, `POST /api/logout`, `GET /api/me`, `POST /api/vip/usdt/order` and `/api/vip/usdt/check` (VIP in USDT, below).
 - `server/queries.ts`: every read from OpenMU's database. Rankings leave out Game Masters,
   spectators, banned accounts or characters, bots and templates.
 - `server/community.ts`: chat and news in the site's own SQLite file (`SITE_DB_PATH`,
@@ -61,3 +61,7 @@ The same tab has a stat editor: level (experience set to that level's start), re
 ## Account recovery
 
 Signup asks for an e-mail (register service, both forms). On the site a player can set or change it under Mi cuenta (current password required), and #recuperar takes an account name or an e-mail: every matching account gets a one-use link (an hour, only its hash kept in the site's SQLite) to #restablecer, which sets a new password in OpenMU's format. Mail goes through Resend (MU_SITE_MAIL_KEY, MU_SITE_MAIL_FROM); without them recovery answers that it is off. The answer never says whether an account exists.
+
+## VIP paid in USDT
+
+Off until `MU_VIP_USDT_ADDRESS` holds a TRON address (`T...`, for example the USDT TRC20 deposit address of a Binance account); `MU_VIP_USDT_PRICE` is the month's price (5 by default). "Pagar con USDT" under Mi cuenta gives the account an order with its own amount, the price plus 1 to 99 cents (`server/usdt.ts`, `server/usdtOrders.ts`, `migrations/005_usdt.sql`), shown for an hour. A confirmed USDT transfer of exactly that amount into the address, seen on TronGrid's public API after the order was made, pays it: one month through `vipAddPaidMonth` (payment id `usdt-<txid>`, so a transaction counts once). The site looks every 2 minutes while an order under a day old is open, and when the player presses "Ya pagué" (TronGrid asked at most every 15 seconds). No key or secret is involved: the address is public. Env: `USDT_ADDRESS`, `USDT_PRICE`.

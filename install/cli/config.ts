@@ -40,6 +40,10 @@ export type Config = {
   siteMpWebhookSecret: string;
   /** The VIP subscription's monthly price in pesos. */
   vipPrice: number;
+  /** The TRON address (T...) that receives VIP payments in USDT; empty = USDT payments off. */
+  vipUsdtAddress: string;
+  /** The VIP's monthly price in USDT. */
+  vipUsdtPrice: number;
   /** The website footer's social links, `Name=https://...` pairs comma separated; empty = none. */
   siteSocialLinks: string;
   band: boolean;
@@ -126,6 +130,8 @@ const KEYS: Record<keyof Config, string> = {
   siteMpToken: 'MU_SITE_MP_TOKEN',
   siteMpWebhookSecret: 'MU_SITE_MP_WEBHOOK_SECRET',
   vipPrice: 'MU_VIP_PRICE',
+  vipUsdtAddress: 'MU_VIP_USDT_ADDRESS',
+  vipUsdtPrice: 'MU_VIP_USDT_PRICE',
   siteSocialLinks: 'MU_SITE_SOCIAL_LINKS',
   band: 'MU_BAND',
   ping: 'MU_PING',
@@ -187,6 +193,8 @@ export const DEFAULTS: Config = {
   siteMpToken: '',
   siteMpWebhookSecret: '',
   vipPrice: 5000,
+  vipUsdtAddress: '',
+  vipUsdtPrice: 5,
   siteSocialLinks: '',
   band: true,
   ping: true,
