@@ -1,13 +1,14 @@
 {
-  "name": "OpenMUCB",
-  "short_name": "OpenMUCB",
-  "description": "MU Online, played in the browser.",
+  "name": "Mu Bardo",
+  "short_name": "Mu Bardo",
+  "description": "MU Online de resets, Season 6.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "landscape",
   "background_color": "#050404",
   "theme_color": "#0d0b0a",
+  "lang": "es-AR",
   "categories": ["games"],
   "icons": [
     {

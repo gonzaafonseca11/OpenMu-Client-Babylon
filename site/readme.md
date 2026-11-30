@@ -73,6 +73,8 @@ Off until `MU_SITE_SHOP=on`. A "Tienda" tab for logged-in players sells the VIP 
 
 Paying: Mercado Pago one-time payments (Checkout Pro, `createPreference` in `server/mp.ts`; the notice is checked by asking Mercado Pago for the payment, so it needs no signature) or USDT (a `usdt_orders` row pointing at the shop order, same matching as the VIP). Orders live in `migrations/006_shop.sql`. A character in the game cannot be ordered for (the shop says to log out first), nor one whose bag has no room for the items or for what it wears before a class change (the shop says to empty it). A paid order is put on the character by `server/shopApply.ts` once the character is offline (OpenMU would overwrite it otherwise), checked every minute and on each payment; until then the purchase list shows why it waits. Routes: `GET /api/shop`, `POST /api/shop/order`, `POST /api/shop/check`.
 
+The "Descargar" tab explains installing the game as an app (the client's manifest and Options > Interfaz > Instalar aplicación) and its full download.
+
 The GM panel lists the month's paid orders under the news (`GET /api/gm/shop-log`: character, account, product, price, delivered or why not). Orders older than a month are deleted hourly (`shopOrders.prune`), except master points, which sell once per character and are counted from these rows, and paid ones not yet delivered.
 
 The GM panel's "Registro de NPCs" reads `GET /api/gm/npc-log` (`server/npcLog.ts`): who found the Sea Merchant (Atlans) and the Dark Knight Merchant (Lost Tower), and the last 200 purchases from them, Santa and Santa Village (openmu/readme.md, NPC log).
