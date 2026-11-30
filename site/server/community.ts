@@ -14,6 +14,8 @@ export type NewsRow ={ id: number; title: string; body: string; at: number };
 
 /** Chat older than this is dropped hourly; the news stay. */
 const CHAT_KEEP_MS = 30 * 86_400_000;
+/** A resolved report is dropped this long after it was resolved. */
+const REPORT_KEEP_MS = 7 * 86_400_000;
 const CHAT_PAGE = 100;
 const NEWS_PAGE = 20;
 
@@ -50,9 +52,16 @@ export function openCommunity(path: string) {
   const reportsBy = db.query<ReportRow, [string]>(`SELECT ${reportCols} FROM reports WHERE account_id = ? ORDER BY id DESC LIMIT 50`);
   const allReports = db.query<ReportRow, []>(`SELECT ${reportCols} FROM reports ORDER BY status = 'done', id DESC LIMIT 200`);
   const reportsSince = db.query<{ n: number }, [string, number]>('SELECT COUNT(*) AS n FROM reports WHERE account_id = ? AND at > ?');
-  const answerReport = db.query<unknown, [string, string, number]>('UPDATE reports SET status = ?, reply = ? WHERE id = ?');
+  // A report's week starts the first time it is resolved; reopening it clears the date.
+  const answerReport = db.query<unknown, [string, string, string, number, number]>(
+    "UPDATE reports SET status = ?, reply = ?, done_at = CASE WHEN ? = 'done' THEN COALESCE(done_at, ?) ELSE NULL END WHERE id = ?"
+  );
+  const pruneReports = db.query<unknown, [number]>("DELETE FROM reports WHERE status = 'done' AND done_at < ?");
 
-  setInterval(() => pruneChat.run(Date.now() - CHAT_KEEP_MS), 60 * 60 * 1000).unref();
+  setInterval(() => {
+    pruneChat.run(Date.now() - CHAT_KEEP_MS);
+    pruneReports.run(Date.now() - REPORT_KEEP_MS);
+  }, 60 * 60 * 1000).unref();
 
   return {
     /** The same file holds the recovery links (recovery.ts). */
@@ -75,7 +84,9 @@ export function openCommunity(path: string) {
     allReports: () => allReports.all(),
     /** Reports this account sent in the last hour. */
     reportsLastHour: (accountId: string, now = Date.now()) => reportsSince.get(accountId, now - 3_600_000)?.n ?? 0,
-    answerReport: (id: number, status: string, reply: string) => answerReport.run(status, reply, id),
+    answerReport: (id: number, status: string, reply: string, now = Date.now()) => answerReport.run(status, reply, status, now, id),
+    /** Drops the reports resolved more than a week before `now` (hourly, below). */
+    pruneReports: (now = Date.now()) => pruneReports.run(now - REPORT_KEEP_MS),
   };
 }
 

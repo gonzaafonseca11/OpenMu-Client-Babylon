@@ -18,7 +18,8 @@ logged-in players (Game Masters delete lines).
   spectators, banned accounts or characters, bots and templates.
 - `server/community.ts`: chat and news in the site's own SQLite file (`SITE_DB_PATH`,
   `/data/site/site.sqlite`; schema in `server/migrations/`). OpenMU's database is never written.
-  Hiding a line only flags it; chat older than 30 days is dropped. `GET /api/news`,
+  Hiding a line only flags it; chat older than 30 days is dropped, and a report a week after it was
+  first resolved (`done_at`, migration 007; reopening it clears the date). `GET /api/news`,
   `GET /api/chat?after=<id>` (logged in; polled every 4 s), `POST /api/chat`, and for Game
   Masters `POST /api/news`, `/api/news/delete`, `/api/chat/delete`.
 - `server/rules.ts`: what the community accepts: 1 to 300 characters a chat line, one every 3
