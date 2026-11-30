@@ -267,3 +267,7 @@ remaining second is not repeated (the remaining time is not public). Turn it off
   the client's `EncTerrain92.att`). A spawn gate in the town (55-59 x 189-193) and warp 51 "Acheron" (level 1, 0 zen,
   `IsWarpable` false: game masters only for now). No monsters yet.
 - Backup `openmu-antes-acheron-20261130T0104.sql.gz`. The game server loads the map at the next restart.
+
+## NPC log
+
+`plugins/GameLogic/NpcLog`: Mu Bardo's own merchants. `NpcPurchaseLogPlugIn` (an `INpcItemPurchasePlugIn`) writes every item bought from Santa Claus (465), Santa Village's NPCs (467-475), the Sea Merchant (600, Atlans 225/208) and the Dark Knight Merchant (601, Lost Tower 182/170) to `mu_plugins.npc_purchase`: character, account, item, level and price. `NpcEncounterLogPlugIn` checks every 10 s which characters stand within 5 tiles of the two hidden merchants (600 and 601) and writes the first time each one found them to `mu_plugins.npc_encounter`. Both write off the game's path; the website's GM panel shows them (site/server/npcLog.ts). The NPCs themselves are database rows (their stores copied from Zienna's setup); the client draws 600 as the Vepar and 601 as the Death Knight (versions/shared/monsters/sea_merchant, dark_knight_merchant).

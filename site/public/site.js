@@ -199,6 +199,17 @@ async function loadBans() {
   $('#gm-bans').replaceChildren(...(rows.length ? rows : [el('p', { class: 'hint' }, 'No hay personajes baneados.')]));
 }
 
+/** The NPC log (site/server/npcLog.ts): who found the hidden merchants and what was bought. */
+async function loadNpcLog() {
+  const { ok, body } = await api('/api/gm/npc-log');
+  const log = ok ? body : { purchases: [], encounters: [] };
+  const found = log.encounters.map(e => el('p', {}, el('b', {}, e.character), ` (cuenta ${e.account}) encontró al `, el('b', {}, e.npc), ` · ${when(e.at)}`));
+  $('#npc-encounters').replaceChildren(...(found.length ? found : [el('p', { class: 'hint' }, 'Nadie los encontró todavía.')]));
+  const bought = log.purchases.map(p => el('p', {}, el('b', {}, p.character), ` (cuenta ${p.account}) compró `, el('b', {}, `${p.item}${p.level ? ` +${p.level}` : ''}`),
+    ` a ${p.npc} por ${fmt(p.price)} zen · ${when(p.at)}`));
+  $('#npc-purchases').replaceChildren(...(bought.length ? bought : [el('p', { class: 'hint' }, 'Todavía no hay compras.')]));
+}
+
 async function vipSave(e) {
   e.preventDefault();
   const form = new FormData(e.target);
@@ -729,7 +740,7 @@ function showTab() {
   if (panel === 'comunidad') showCommunity();
   if (panel === 'tienda') loadMe().then(() => me ? showShop() : location.replace('#cuenta'));
   if (panel === 'inicio') { loadNews(); loadOnline(); }
-  if (panel === 'gm' && me?.moderator) { loadNews(); loadAllReports(); loadWinners(); loadVip(); loadBans(); }
+  if (panel === 'gm' && me?.moderator) { loadNews(); loadAllReports(); loadWinners(); loadVip(); loadBans(); loadNpcLog(); }
   if (panel === 'restablecer') showReset();
   applySession();
 }

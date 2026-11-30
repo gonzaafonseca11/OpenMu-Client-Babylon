@@ -18,6 +18,7 @@ import { openUsdtOrders } from './usdtOrders';
 import { checkOrder, isProduct, MASTER_PACK, PRODUCTS, type ProductId } from './shop';
 import { applyOrder, goldFenrirCount, nameTaken, shopCharacter, shopRoom } from './shopApply';
 import { openShopOrders } from './shopOrders';
+import { npcLog } from './npcLog';
 import { socialLinks } from './social';
 import { browseItems, giveItem, giveSet, itemOptions, learnAllSkills, maxMasterTree, onlinePlayers, parseBrowse, readStats, setExcellents, writeStats } from './gm';
 import { accountOfBanned, bannedCharacters, unbanBlocker, unbanCharacter } from './bans';
@@ -254,6 +255,7 @@ async function gmRequest(path: string, req: Request, url: URL): Promise<Response
   if (bans) return bans;
   if (req.method === 'GET' && path === '/api/gm/winners') return json(monthly.winners());
   if (req.method === 'GET' && path === '/api/gm/vip') return json(await vipList(sql));
+  if (req.method === 'GET' && path === '/api/gm/npc-log') return json(await npcLog(sql));
   if (req.method === 'POST' && path === '/api/gm/vip') {
     const body = await readJson(req);
     const login = typeof body?.login === 'string' ? body.login.trim() : '';

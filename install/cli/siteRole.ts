@@ -61,6 +61,11 @@ export function siteRoleSql(c: Config): string {
     'CREATE TABLE IF NOT EXISTS mu_plugins.vip_payment (id text PRIMARY KEY, account_id uuid NOT NULL, at timestamptz NOT NULL DEFAULT now());',
     `GRANT SELECT, INSERT ON mu_plugins.vip_payment TO ${role};`,
     `GRANT SELECT ON mu_plugins.pvp_kill TO ${role};`,
+    // The NPC log (openmu/plugins/GameLogic/NpcLog): who bought from the logged merchants and who found the hidden ones.
+    'CREATE TABLE IF NOT EXISTS mu_plugins.npc_purchase (id bigserial PRIMARY KEY, at timestamptz NOT NULL DEFAULT now(), character_id uuid NOT NULL, character_name text NOT NULL, account text NOT NULL, npc_number smallint NOT NULL, item text NOT NULL, item_level smallint NOT NULL, price bigint NOT NULL);',
+    'CREATE INDEX IF NOT EXISTS npc_purchase_at ON mu_plugins.npc_purchase (at);',
+    'CREATE TABLE IF NOT EXISTS mu_plugins.npc_encounter (character_id uuid NOT NULL, npc_number smallint NOT NULL, character_name text NOT NULL, account text NOT NULL, at timestamptz NOT NULL DEFAULT now(), PRIMARY KEY (character_id, npc_number));',
+    `GRANT SELECT ON mu_plugins.npc_purchase, mu_plugins.npc_encounter TO ${role};`,
     // Guild rankings: the guilds, their members, and the wars OpenMU's GuildWarLogPlugIn logs (openmu/plugins/GameLogic/GuildWars).
     'CREATE TABLE IF NOT EXISTS mu_plugins.guild_war (id bigserial PRIMARY KEY, winner_id uuid, loser_id uuid, winner_name text NOT NULL, loser_name text NOT NULL, winner_score int NOT NULL, loser_score int NOT NULL, soccer boolean NOT NULL, at timestamptz NOT NULL DEFAULT now());',
     'CREATE INDEX IF NOT EXISTS guild_war_at ON mu_plugins.guild_war (at);',

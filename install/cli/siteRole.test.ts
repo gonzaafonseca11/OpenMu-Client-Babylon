@@ -34,6 +34,13 @@ describe('website', () => {
     expect(sqlText).toContain('GRANT UPDATE ("CurrentMapId", "PositionX", "PositionY") ON data."Character" TO mu_site;');
   });
 
+  it('reads the NPC log (who bought from and who found the merchants) for the GM panel', () => {
+    const sqlText = siteRoleSql(domain);
+    expect(sqlText).toContain('CREATE TABLE IF NOT EXISTS mu_plugins.npc_purchase (');
+    expect(sqlText).toContain('CREATE TABLE IF NOT EXISTS mu_plugins.npc_encounter (');
+    expect(sqlText).toContain('GRANT SELECT ON mu_plugins.npc_purchase, mu_plugins.npc_encounter TO mu_site;');
+  });
+
   it('reads the guilds, their members and the guild wars won, for the guild rankings', () => {
     const sqlText = siteRoleSql(domain);
     expect(sqlText).toContain('CREATE TABLE IF NOT EXISTS mu_plugins.guild_war (');
