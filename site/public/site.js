@@ -60,11 +60,12 @@ async function loadRanking(table) {
 
 /** The guilds: guild wars won, then their players' resets (site/server/queries.ts `guildRanking`). */
 function showGuilds(table, body) {
-  const head = el('tr', {}, el('th', {}, '#'), el('th', {}, 'Guild'), el('th', { class: 'num' }, 'Guerras'), el('th', { class: 'num' }, 'Resets'));
+  const head = el('tr', {}, el('th', {}, '#'), el('th', {}, 'Guild'), el('th', { class: 'num' }, 'Miembros'), el('th', { class: 'num' }, 'Guerras'), el('th', { class: 'num' }, 'Resets'));
   const rows = body.map((g, i) =>
     el('tr', { class: i < 3 ? `top${i + 1}` : '' },
       el('td', {}, String(i + 1)),
-      el('td', { class: 'name', title: `${fmt(g.members)} miembros` }, g.name, el('small', {}, g.master)),
+      el('td', { class: 'name' }, g.name, el('small', {}, g.master)),
+      el('td', { class: 'num' }, fmt(g.members)),
       el('td', { class: 'num' }, fmt(g.wins)),
       el('td', { class: 'num' }, fmt(g.resets))
     )

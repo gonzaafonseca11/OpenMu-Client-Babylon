@@ -265,6 +265,8 @@ input:disabled { opacity: 0.6; }
   .top { justify-content: center; }
   .tabs a { padding: 6px 9px; font-size: 14px; }
   h1 { font-size: 24px; }
+  .ranking th, .ranking td { padding: 8px 6px; }
+  .ranking th { font-size: 11px; letter-spacing: 0; }
 }
 
 /* GM panel */
