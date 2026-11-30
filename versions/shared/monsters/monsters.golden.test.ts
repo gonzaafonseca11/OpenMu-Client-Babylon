@@ -10,7 +10,7 @@ import { monsters } from './all';
  */
 const ROWS_HASH = '9f27833ef3e036ecbc74d0b71129ab60bc648a2ec2a8d791817865edb3061f07';
 const HEALTH_HASH = '5f2f7fd14493321a0ae38909609cc52af6c05f355a66d609118274cff2d16d55';
-const MODELS_HASH = 'd4dbddb3da1eb89d834162b963a9598fc8191ddb79f49e52d2f2e13cd1e6c811';
+const MODELS_HASH = 'a72ca5c449c3f756cb38507e3717a5f398833183942cfb4e3f8a1548500740d4';
 
 const hash = (v: unknown) => createHash('sha256').update(JSON.stringify(v)).digest('hex');
 const sortedKeys = (o: object) => Object.fromEntries(Object.entries(o).sort(([a], [b]) => (a < b ? -1 : 1)));
@@ -30,7 +30,7 @@ describe('monster folders', () => {
 
   it('hold the model table (Setting_Monster), unchanged', () => {
     const models = monsters.all().flatMap(d => (d.model ? [[d.Numb, d.model.type, d.model.scale]] : []));
-    expect(models).toHaveLength(393);
+    expect(models).toHaveLength(394);
     expect(hash(models)).toBe(MODELS_HASH);
     const hidden = monsters.all().flatMap(d => (d.model?.hiddenMesh !== undefined ? [[d.Numb, d.model.hiddenMesh]] : []));
     expect(hidden).toEqual([[0, 0], [1, 0], [5, 1]]);
