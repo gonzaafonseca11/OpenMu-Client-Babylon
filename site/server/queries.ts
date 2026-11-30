@@ -11,8 +11,8 @@
 export const RANKING_SIZE = 15;
 export const MONTH_RANKING_SIZE = 7;
 
-/** OpenMU's `HeroState.PlayerKiller1stStage`: a victim this bad or worse makes the kill a hero's. */
-const OUTLAW_STATE = 5;
+/** OpenMU's `HeroState.PlayerKillWarning` (the orange name): a victim this bad or worse makes the kill a hero's. */
+const OUTLAW_STATE = 4;
 
 /** Whether killing a character in `victimState` (OpenMU `HeroState`) counts for the heroes' ranking. */
 export const isHeroKill = (victimState: number): boolean => victimState >= OUTLAW_STATE;

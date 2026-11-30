@@ -29,9 +29,9 @@ describe('ranking sizes', () => {
 });
 
 describe('hero kills', () => {
-  it('counts a kill as a hero\'s when the victim was an outlaw (HeroState PlayerKiller1stStage and up)', async () => {
+  it('counts a kill as a hero\'s when the victim had an orange or red name (HeroState PlayerKillWarning and up)', async () => {
     const { isHeroKill } = await import('./queries');
-    // HeroState: New 0, Hero 1, LightHero 2, Normal 3, PlayerKillWarning 4, PlayerKiller1stStage 5, PlayerKiller2ndStage 6.
-    expect([0, 1, 2, 3, 4, 5, 6].map(isHeroKill)).toEqual([false, false, false, false, false, true, true]);
+    // HeroState: New 0, Hero 1, LightHero 2, Normal 3, PlayerKillWarning 4 (orange), PlayerKiller1stStage 5, PlayerKiller2ndStage 6 (red).
+    expect([0, 1, 2, 3, 4, 5, 6].map(isHeroKill)).toEqual([false, false, false, false, true, true, true]);
   });
 });
