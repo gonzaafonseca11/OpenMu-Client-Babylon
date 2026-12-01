@@ -17,11 +17,15 @@ using MUnique.OpenMU.PlugIns;
 /// for all (its ResetFeaturePlugIn is set to 350), so this takes the place of its /reset command and
 /// holds the other servers at 400 before handing over to it. Leo the Helper does no reset (OpenMU's is off).
 /// On the VIP server a reset also pays back half its zen and gives a fifth more points.
+/// A Dark Lord gets 100 more points per reset on every server: 600 per reset, 700 on the VIP one.
 /// </summary>
 internal static class VipReset
 {
-    /// <summary>The VIP's extra points per reset on top of the 500 of everyone.</summary>
+    /// <summary>The extra points per reset on top of the 500 of everyone, for the VIP and for a Dark Lord.</summary>
     private const int ExtraPointsPerReset = 100;
+
+    /// <summary>Dark Lord and Lord Emperor.</summary>
+    private static readonly int[] DarkLordClasses = { 16, 17 };
 
     public static async ValueTask ResetAsync(Player player, NonPlayerCharacter? npc)
     {
@@ -40,17 +44,21 @@ internal static class VipReset
         await new ResetCharacterAction(player, npc).ResetCharacterAsync().ConfigureAwait(false);
 
         // The reset logs out to the character list, so the bonus goes on the character itself.
-        if (!vip || character?.Inventory is not { } inventory || ResetsOf(character) <= resetsBefore)
+        var darkLord = DarkLordClasses.Contains(character?.CharacterClass?.Number ?? -1);
+        if (!(vip || darkLord) || character?.Inventory is not { } inventory || ResetsOf(character) <= resetsBefore)
         {
             return;
         }
 
+        // OpenMU set the points to 500 per reset, so the extra is per reset too.
         var resets = ResetsOf(character);
-        var refund = Math.Max(0, moneyBefore - inventory.Money) / 2;
+        var extra = ExtraPointsPerReset * ((vip ? 1 : 0) + (darkLord ? 1 : 0)) * resets;
+        var refund = vip ? Math.Max(0, moneyBefore - inventory.Money) / 2 : 0;
         inventory.Money += refund;
-        character.LevelUpPoints += ExtraPointsPerReset * resets;
+        character.LevelUpPoints += extra;
         await player.SaveProgressAsync().ConfigureAwait(false);
-        await Vip.SayAsync(player, $"Bonus VIP: +{ExtraPointsPerReset * resets} puntos y te devolvimos {refund:N0} de zen.").ConfigureAwait(false);
+        var zen = vip ? $" y te devolvimos {refund:N0} de zen" : string.Empty;
+        await Vip.SayAsync(player, $"Bonus{(vip ? " VIP" : string.Empty)}{(darkLord ? " Dark Lord" : string.Empty)}: +{extra} puntos{zen}.").ConfigureAwait(false);
     }
 
     private static int ResetsOf(Character character)

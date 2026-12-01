@@ -233,6 +233,12 @@ gives each finisher on the VIP server the flat Blood Castle experience rewards a
 remaining second is not repeated (the remaining time is not public). Turn it off in the admin panel:
 "VIP Blood Castle experience".
 
+## Reset points (our world)
+OpenMU's reset sets the free points to 500 per reset. `plugins/GameLogic/Vip/VipResetPlugIns.cs` (the
+/reset command) adds 100 per reset on the VIP server and 100 per reset for a Dark Lord or Lord Emperor
+(class 16, 17), so a Dark Lord gets 600 per reset, 700 on the VIP server. Points bought in the site's
+shop stay at 500 per reset (`SHOP_POINTS_PER_RESET`).
+
 ## No Gens (our world)
 - Gens is off on our world (2026-11-29, DB config, no plugin): the five Gens plugins (`GensFeaturePlugIn`,
   `GensBattleZonePlugIn`, `GensMembershipPlugIn`, `GensRankingPlugIn`, `GensRelationshipRulesPlugIn`) are inactive in
