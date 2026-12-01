@@ -314,7 +314,7 @@ label.check { display: flex; gap: 8px; align-items: center; font-weight: 400; co
 @keyframes online-pulse { 50% { opacity: .35; } }
 
 /* Rankings page: resets, PK, heroes and guilds in four columns, all time over the month; two on tablets, one on phones. */
-.rankings { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; align-items: start; }
+.rankings { display: grid; grid-template-columns: 1fr 1fr 1fr 1.6fr; gap: 16px; align-items: start; }
 .rankings > * { min-width: 0; }
 .rankings .ranking .name small { display: block; font-weight: 400; font-size: 12px; color: var(--muted); }
 .rankings .ranking .name { white-space: normal; word-break: break-word; }
@@ -324,6 +324,6 @@ label.check { display: flex; gap: 8px; align-items: center; font-weight: 400; co
 .ban-row .btn { flex: none; }
 .show-pass { display: flex; align-items: center; gap: 8px; font-weight: 400; cursor: pointer; }
 .show-pass input { width: auto; margin: 0; }
-/* Four tables side by side need more than the 980px the other pages use. */
-main:has(> #rankings:not([hidden])) { max-width: 1240px; }
+/* Four tables side by side need more than the 980px the other pages use; guilds (five columns) get the widest. */
+main:has(> #rankings:not([hidden])) { max-width: 1600px; }
 .rankings .ranking th, .rankings .ranking td { padding: 8px 10px; }
